@@ -1,0 +1,334 @@
+<!DOCTYPE html>
+<html>
+<head>
+  <meta charset="utf-8">
+  
+  
+  <title>Music | Hexo</title>
+  <meta name="viewport" content="width=device-width, initial-scale=1, shrink-to-fit=no">
+  <meta property="og:type" content="website">
+<meta property="og:title" content="Music">
+<meta property="og:url" content="http://example.com/music/index.html">
+<meta property="og:site_name" content="Hexo">
+<meta property="og:locale" content="en_US">
+<meta property="article:published_time" content="2026-07-21T10:55:16.962Z">
+<meta property="article:modified_time" content="2026-07-21T10:55:16.961Z">
+<meta property="article:author" content="John Doe">
+<meta name="twitter:card" content="summary">
+  
+    <link rel="alternate" href="/atom.xml" title="Hexo" type="application/atom+xml">
+  
+  
+    <link rel="shortcut icon" href="/favicon.png">
+  
+  
+  
+<link rel="stylesheet" href="/css/style.css">
+
+  
+    
+<link rel="stylesheet" href="/fancybox/jquery.fancybox.min.css">
+
+  
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
+
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">
+
+  
+<link rel="stylesheet" href="/css/music.css">
+
+<meta name="generator" content="Hexo 8.1.2"></head>
+
+<body>
+  <div id="container">
+    <div id="wrap">
+      <header id="header">
+  <div id="banner"></div>
+  <div id="header-outer" class="outer">
+    <div id="header-title" class="inner">
+      <h1 id="logo-wrap">
+        <a href="/" id="logo">Hexo</a>
+      </h1>
+      
+    </div>
+    <div id="header-inner" class="inner">
+      <nav id="main-nav">
+        <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
+        
+          <a class="main-nav-link" href="/">Home</a>
+        
+          <a class="main-nav-link" href="/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/music">Music</a>
+        
+      </nav>
+      <nav id="sub-nav">
+        
+        
+          <a class="nav-icon" href="/atom.xml" title="RSS Feed"><span class="fa fa-rss"></span></a>
+        
+        <a class="nav-icon nav-search-btn" title="Search"><span class="fa fa-search"></span></a>
+      </nav>
+      <div id="search-form-wrap">
+        <form action="//google.com/search" method="get" accept-charset="UTF-8" class="search-form"><input type="search" name="q" class="search-form-input" placeholder="Search"><button type="submit" class="search-form-submit">&#xF002;</button><input type="hidden" name="sitesearch" value="http://example.com"></form>
+      </div>
+    </div>
+  </div>
+</header>
+
+      <div class="outer">
+        <section id="main"><article class="article article-type-music" itemscope itemprop="blogPost">
+  <div class="article-inner">
+    <div class="article-entry" itemprop="articleBody">
+      <div class="music-page">
+        <!-- 复古唱片展示区 -->
+        <div class="vinyl-showcase">
+          <div class="vinyl-player">
+            <div class="vinyl-disc" id="vinylDisc">
+              <div class="vinyl-grooves"></div>
+              <div class="vinyl-label">
+                <div class="vinyl-label-inner">
+                  <span class="vinyl-title">♫</span>
+                </div>
+              </div>
+              <div class="vinyl-hole"></div>
+            </div>
+            <div class="tonearm" id="tonearm">
+              <div class="tonearm-base"></div>
+              <div class="tonearm-arm"></div>
+              <div class="tonearm-head"></div>
+            </div>
+          </div>
+          <div class="vinyl-info">
+            <h2 class="music-page-title">Music Collection</h2>
+            <p class="music-page-desc">黑胶唱片 · 时光留声</p>
+          </div>
+        </div>
+
+        <!-- APlayer 容器 -->
+        <div id="aplayer-full" class="aplayer-full-container"></div>
+
+        <!-- 装饰元素 -->
+        <div class="music-decoration">
+          <div class="note note-1">♪</div>
+          <div class="note note-2">♫</div>
+          <div class="note note-3">♩</div>
+          <div class="note note-4">♬</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</article>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+  // 初始化全页面 APlayer
+  var ap = new APlayer({
+    container: document.getElementById('aplayer-full'),
+    mini: false,
+    autoplay: false,
+    lrcType: 3,
+    mutex: true,
+    preload: 'auto',
+    volume: 0.7,
+    theme: '#8B6914',
+    audio: []
+  });
+
+  // 通过 Meting API 加载 QQ 音乐歌单
+  var metingApi = 'https://api.injahow.cn/meting/?server=tencent&type=playlist&id=9698871778';
+  fetch(metingApi)
+    .then(function(res) { return res.json(); })
+    .then(function(data) {
+      var audios = data.map(function(song) {
+        return {
+          name: song.title || song.name,
+          artist: song.author || song.artist,
+          url: song.url,
+          cover: song.pic,
+          lrc: song.lrc
+        };
+      });
+      ap.list.add(audios);
+    })
+    .catch(function(err) {
+      console.log('Meting API error, trying alternative...', err);
+      var altApi = 'https://meting.qjqq.cn/?server=tencent&type=playlist&id=9698871778';
+      fetch(altApi)
+        .then(function(res) { return res.json(); })
+        .then(function(data) {
+          var audios = data.map(function(song) {
+            return {
+              name: song.title || song.name,
+              artist: song.author || song.artist,
+              url: song.url,
+              cover: song.pic,
+              lrc: song.lrc
+            };
+          });
+          ap.list.add(audios);
+        })
+        .catch(function(err2) {
+          console.log('All Meting APIs failed:', err2);
+        });
+    });
+
+  // 唱片旋转控制
+  var vinylDisc = document.getElementById('vinylDisc');
+  var tonearm = document.getElementById('tonearm');
+
+  ap.on('play', function() {
+    vinylDisc.classList.add('spinning');
+    tonearm.classList.add('playing');
+  });
+
+  ap.on('pause', function() {
+    vinylDisc.classList.remove('spinning');
+    tonearm.classList.remove('playing');
+  });
+});
+</script>
+</section>
+        
+          <aside id="sidebar">
+  
+    
+
+  
+    
+
+  
+    
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Archives</h3>
+    <div class="widget">
+      <ul class="archive-list"><li class="archive-list-item"><a class="archive-list-link" href="/archives/2026/07/">July 2026</a></li></ul>
+    </div>
+  </div>
+
+
+  
+    
+  <div class="widget-wrap">
+    <h3 class="widget-title">Recent Posts</h3>
+    <div class="widget">
+      <ul>
+        
+          <li>
+            <a href="/2026/07/21/%E6%96%87%E7%AB%A0%E6%A0%87%E9%A2%98/">QUNQUN</a>
+          </li>
+        
+          <li>
+            <a href="/2026/07/21/hello-world/">Hello World</a>
+          </li>
+        
+      </ul>
+    </div>
+  </div>
+
+  
+</aside>
+        
+      </div>
+      <footer id="footer">
+  
+  <div class="outer">
+    <div id="footer-info" class="inner">
+      
+      &copy; 2026 John Doe<br>
+      Powered by <a href="https://hexo.io/" target="_blank">Hexo</a>
+    </div>
+  </div>
+</footer>
+
+    </div>
+    <nav id="mobile-nav">
+  
+    <a href="/" class="mobile-nav-link">Home</a>
+  
+    <a href="/archives" class="mobile-nav-link">Archives</a>
+  
+    <a href="/music" class="mobile-nav-link">Music</a>
+  
+</nav>
+    
+
+
+<script src="/js/jquery-3.6.4.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>
+
+
+
+  
+<script src="/fancybox/jquery.fancybox.min.js"></script>
+
+
+
+
+<script src="/js/script.js"></script>
+
+
+
+
+
+  </div>
+
+  <!-- 全局底部迷你播放器 -->
+  <div id="aplayer-mini"></div>
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var miniAp = new APlayer({
+      container: document.getElementById('aplayer-mini'),
+      mini: true,
+      autoplay: false,
+      mutex: true,
+      preload: 'auto',
+      volume: 0.7,
+      theme: '#8B6914',
+      audio: []
+    });
+
+    // 加载 QQ 音乐歌单
+    var metingApi = 'https://api.injahow.cn/meting/?server=tencent&type=playlist&id=9698871778';
+    fetch(metingApi)
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        var audios = data.map(function(song) {
+          return {
+            name: song.title || song.name,
+            artist: song.author || song.artist,
+            url: song.url,
+            cover: song.pic,
+            lrc: song.lrc
+          };
+        });
+        miniAp.list.add(audios);
+      })
+      .catch(function(err) {
+        console.log('Mini player Meting error, trying alternative...', err);
+        var altApi = 'https://meting.qjqq.cn/?server=tencent&type=playlist&id=9698871778';
+        fetch(altApi)
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+            var audios = data.map(function(song) {
+              return {
+                name: song.title || song.name,
+                artist: song.author || song.artist,
+                url: song.url,
+                cover: song.pic,
+                lrc: song.lrc
+              };
+            });
+            miniAp.list.add(audios);
+          });
+      });
+  });
+  </script>
+</body>
+</html>

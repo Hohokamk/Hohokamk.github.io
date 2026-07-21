@@ -35,6 +35,12 @@
   
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/fork-awesome@1.2.0/css/fork-awesome.min.css">
 
+  
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.css">
+
+  
+<link rel="stylesheet" href="/css/music.css">
+
 <meta name="generator" content="Hexo 8.1.2"></head>
 
 <body>
@@ -56,6 +62,8 @@
           <a class="main-nav-link" href="/">Home</a>
         
           <a class="main-nav-link" href="/archives">Archives</a>
+        
+          <a class="main-nav-link" href="/music">Music</a>
         
       </nav>
       <nav id="sub-nav">
@@ -100,7 +108,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/07/21/%E6%96%87%E7%AB%A0%E6%A0%87%E9%A2%98/" data-id="cuidm2G94_W_6oPe0OgGho4av" data-title="QUNQUN" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/07/21/%E6%96%87%E7%AB%A0%E6%A0%87%E9%A2%98/" data-id="cuidHcLeqTyWUTWVwUUUTSLSJ" data-title="QUNQUN" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       
@@ -184,11 +192,16 @@
   
     <a href="/archives" class="mobile-nav-link">Archives</a>
   
+    <a href="/music" class="mobile-nav-link">Music</a>
+  
 </nav>
     
 
 
 <script src="/js/jquery-3.6.4.min.js"></script>
+
+
+<script src="https://cdn.jsdelivr.net/npm/aplayer@1.10.1/dist/APlayer.min.js"></script>
 
 
 
@@ -205,5 +218,57 @@
 
 
   </div>
+
+  <!-- 全局底部迷你播放器 -->
+  <div id="aplayer-mini"></div>
+  <script>
+  document.addEventListener('DOMContentLoaded', function() {
+    var miniAp = new APlayer({
+      container: document.getElementById('aplayer-mini'),
+      mini: true,
+      autoplay: false,
+      mutex: true,
+      preload: 'auto',
+      volume: 0.7,
+      theme: '#8B6914',
+      audio: []
+    });
+
+    // 加载 QQ 音乐歌单
+    var metingApi = 'https://api.injahow.cn/meting/?server=tencent&type=playlist&id=9698871778';
+    fetch(metingApi)
+      .then(function(res) { return res.json(); })
+      .then(function(data) {
+        var audios = data.map(function(song) {
+          return {
+            name: song.title || song.name,
+            artist: song.author || song.artist,
+            url: song.url,
+            cover: song.pic,
+            lrc: song.lrc
+          };
+        });
+        miniAp.list.add(audios);
+      })
+      .catch(function(err) {
+        console.log('Mini player Meting error, trying alternative...', err);
+        var altApi = 'https://meting.qjqq.cn/?server=tencent&type=playlist&id=9698871778';
+        fetch(altApi)
+          .then(function(res) { return res.json(); })
+          .then(function(data) {
+            var audios = data.map(function(song) {
+              return {
+                name: song.title || song.name,
+                artist: song.author || song.artist,
+                url: song.url,
+                cover: song.pic,
+                lrc: song.lrc
+              };
+            });
+            miniAp.list.add(audios);
+          });
+      });
+  });
+  </script>
 </body>
 </html>
