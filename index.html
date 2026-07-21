@@ -43,14 +43,14 @@
   <div id="container">
     <div id="wrap">
       <header id="header">
-  <div id="banner"></div>
-  <div id="header-outer" class="outer">
-    <div id="header-title" class="inner">
-      <h1 id="logo-wrap">
-        <a href="/" id="logo">Hexo</a>
-      </h1>
+  <div id="banner">
+    <div class="banner-overlay"></div>
+    <div class="banner-content">
+      <h1 class="banner-title">Hexo</h1>
       
     </div>
+  </div>
+  <div id="header-outer" class="outer">
     <div id="header-inner" class="inner">
       <nav id="main-nav">
         <a id="main-nav-toggle" class="nav-icon"><span class="fa fa-bars"></span></a>
@@ -58,8 +58,6 @@
           <a class="main-nav-link" href="/">Home</a>
         
           <a class="main-nav-link" href="/archives">Archives</a>
-        
-          <a class="main-nav-link" href="/music">Music</a>
         
       </nav>
       <nav id="sub-nav">
@@ -77,7 +75,15 @@
 </header>
 
       <div class="outer">
-        <section id="main">
+        <section id="main"><div class="home-tabs">
+  <div class="home-tabs-nav">
+    <button class="home-tab active" data-tab="blog">Blog</button>
+    <button class="home-tab" data-tab="music">Music</button>
+  </div>
+
+  <!-- Blog 模块 -->
+  <div class="home-panel active" id="panel-blog">
+    
   
     <article id="post-文章标题" class="h-entry article article-type-post" itemprop="blogPost" itemscope itemtype="https://schema.org/BlogPosting">
   <div class="article-meta">
@@ -106,7 +112,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/07/21/%E6%96%87%E7%AB%A0%E6%A0%87%E9%A2%98/" data-id="cuidaTJrUfw_hnadtbGCgvZc1" data-title="QUNQUN" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/07/21/%E6%96%87%E7%AB%A0%E6%A0%87%E9%A2%98/" data-id="cuidxIrcJIE5DcRhXRpQKsZic" data-title="QUNQUN" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       
@@ -157,7 +163,7 @@
       
     </div>
     <footer class="article-footer">
-      <a data-url="http://example.com/2026/07/21/hello-world/" data-id="cuidTElirNAmHMdDHOXPc_b1H" data-title="Hello World" class="article-share-link"><span class="fa fa-share">Share</span></a>
+      <a data-url="http://example.com/2026/07/21/hello-world/" data-id="cuid8Y293nV6vmxuIrHduxaDP" data-title="Hello World" class="article-share-link"><span class="fa fa-share">Share</span></a>
       
       
       
@@ -171,6 +177,153 @@
   
 
 
+
+  </div>
+
+  <!-- Music 模块 -->
+  <div class="home-panel" id="panel-music">
+    <div class="mu">
+      <div class="mu-hero">
+        <div class="mu-cover" id="muCover">
+          <div class="mu-vinyl">
+            <div class="mu-vinyl-groove"></div>
+            <div class="mu-vinyl-center"></div>
+          </div>
+        </div>
+        <div class="mu-meta">
+          <div class="mu-now-label">NOW PLAYING</div>
+          <h2 class="mu-title" id="muTitle">--</h2>
+          <p class="mu-artist" id="muArtist">Select a track</p>
+        </div>
+      </div>
+      <div class="mu-controls">
+        <div class="mu-progress">
+          <span class="mu-time" id="muTimeCur">0:00</span>
+          <div class="mu-bar-wrap" id="muBarWrap">
+            <div class="mu-bar">
+              <div class="mu-bar-loaded" id="muBarLoaded"></div>
+              <div class="mu-bar-played" id="muBarPlayed"></div>
+            </div>
+          </div>
+          <span class="mu-time" id="muTimeDur">0:00</span>
+        </div>
+        <div class="mu-btns">
+          <button class="mu-btn mu-btn-sm" id="muPrev">
+            <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+          </button>
+          <button class="mu-btn mu-btn-lg" id="muPlay">
+            <svg viewBox="0 0 24 24" class="mu-icon-play"><path d="M8 5v14l11-7z"/></svg>
+            <svg viewBox="0 0 24 24" class="mu-icon-pause" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+          </button>
+          <button class="mu-btn mu-btn-sm" id="muNext">
+            <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+          </button>
+        </div>
+      </div>
+      <div class="mu-list-wrap">
+        <div class="mu-list-header">
+          <span>PLAYLIST</span>
+          <span class="mu-list-count" id="muListCount">0 tracks</span>
+        </div>
+        <div class="mu-list" id="muList"></div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ── Tab 切换 ──
+document.querySelectorAll('.home-tab').forEach(function(btn) {
+  btn.addEventListener('click', function() {
+    document.querySelectorAll('.home-tab').forEach(function(t) { t.classList.remove('active'); });
+    document.querySelectorAll('.home-panel').forEach(function(p) { p.classList.remove('active'); });
+    btn.classList.add('active');
+    document.getElementById('panel-' + btn.dataset.tab).classList.add('active');
+  });
+});
+
+// ── Music Player ──
+(function() {
+  'use strict';
+  var PLAYLIST_ID = '9698871778';
+  var API_PRIMARY = 'https://api.injahow.cn/meting/?server=tencent&type=playlist&id=';
+  var API_FALLBACK = 'https://meting.qjqq.cn/?server=tencent&type=playlist&id=';
+  var tracks = [], current = -1, audio = new Audio(), playing = false;
+
+  var $cover = document.getElementById('muCover');
+  var $title = document.getElementById('muTitle');
+  var $artist = document.getElementById('muArtist');
+  var $play = document.getElementById('muPlay');
+  var $prev = document.getElementById('muPrev');
+  var $next = document.getElementById('muNext');
+  var $list = document.getElementById('muList');
+  var $listCount = document.getElementById('muListCount');
+  var $timeCur = document.getElementById('muTimeCur');
+  var $timeDur = document.getElementById('muTimeDur');
+  var $barWrap = document.getElementById('muBarWrap');
+  var $barLoaded = document.getElementById('muBarLoaded');
+  var $barPlayed = document.getElementById('muBarPlayed');
+  var $iconPlay = $play.querySelector('.mu-icon-play');
+  var $iconPause = $play.querySelector('.mu-icon-pause');
+
+  function fmt(sec) {
+    if (!sec || isNaN(sec)) return '0:00';
+    return Math.floor(sec/60) + ':' + (Math.floor(sec%60) < 10 ? '0' : '') + Math.floor(sec%60);
+  }
+  function fetchList(url) {
+    return fetch(url).then(function(r){return r.json()}).then(function(d){
+      return d.map(function(s){return{title:s.title||s.name||'Unknown',artist:s.author||s.artist||'Unknown',url:s.url||'',cover:s.pic||'',lrc:s.lrc||''}}).filter(function(t){return t.url});
+    });
+  }
+  function load() {
+    fetchList(API_PRIMARY + PLAYLIST_ID).then(function(l){if(l.length)return init(l);throw 0}).catch(function(){
+      fetchList(API_FALLBACK + PLAYLIST_ID).then(init).catch(function(){$title.textContent='Load failed'});
+    });
+  }
+  function init(list) {
+    tracks = list; $listCount.textContent = tracks.length + ' tracks'; renderList(); if(tracks.length) loadTrack(0);
+  }
+  function renderList() {
+    $list.innerHTML = '';
+    tracks.forEach(function(t,i){
+      var d = document.createElement('div');
+      d.className = 'mu-item' + (i===current?' active':'');
+      d.innerHTML = '<span class="mu-item-idx">'+(i+1)+'</span><div class="mu-item-info"><div class="mu-item-title">'+t.title+'</div><div class="mu-item-artist">'+t.artist+'</div></div>';
+      d.addEventListener('click',function(){loadTrack(i);play()});
+      $list.appendChild(d);
+    });
+  }
+  function loadTrack(i) {
+    current = i; var t = tracks[i];
+    $title.textContent = t.title; $artist.textContent = t.artist;
+    audio.src = t.url; audio.load();
+    if(t.cover){$cover.style.backgroundImage='url('+t.cover+')';$cover.classList.add('has-cover')}
+    else{$cover.style.backgroundImage='';$cover.classList.remove('has-cover')}
+    $list.querySelectorAll('.mu-item').forEach(function(el,idx){el.classList.toggle('active',idx===i)});
+    if(playing) play();
+  }
+  function play() { audio.play(); playing=true; $iconPlay.style.display='none'; $iconPause.style.display='block'; $cover.classList.add('spinning'); }
+  function pause() { audio.pause(); playing=false; $iconPlay.style.display='block'; $iconPause.style.display='none'; $cover.classList.remove('spinning'); }
+  $play.addEventListener('click',function(){playing?pause():play()});
+  $prev.addEventListener('click',function(){loadTrack((current-1+tracks.length)%tracks.length)});
+  $next.addEventListener('click',function(){loadTrack((current+1)%tracks.length)});
+  audio.addEventListener('timeupdate',function(){
+    if(!audio.duration)return;
+    $timeCur.textContent=fmt(audio.currentTime); $timeDur.textContent=fmt(audio.duration);
+    $barPlayed.style.width=(audio.currentTime/audio.duration*100)+'%';
+  });
+  audio.addEventListener('progress',function(){
+    if(audio.buffered.length>0&&audio.duration) $barLoaded.style.width=(audio.buffered.end(audio.buffered.length-1)/audio.duration*100)+'%';
+  });
+  audio.addEventListener('ended',function(){loadTrack((current+1)%tracks.length)});
+  var dragging=false;
+  function seek(e){var r=$barWrap.getBoundingClientRect();var p=Math.max(0,Math.min(1,(e.clientX-r.left)/r.width));if(audio.duration)audio.currentTime=p*audio.duration}
+  $barWrap.addEventListener('mousedown',function(e){dragging=true;seek(e)});
+  document.addEventListener('mousemove',function(e){if(dragging)seek(e)});
+  document.addEventListener('mouseup',function(){dragging=false});
+  load();
+})();
+</script>
 </section>
         
           <aside id="sidebar">
@@ -233,8 +386,6 @@
   
     <a href="/archives" class="mobile-nav-link">Archives</a>
   
-    <a href="/music" class="mobile-nav-link">Music</a>
-  
 </nav>
     
 
@@ -259,57 +410,5 @@
 
 
   </div>
-
-  <!-- 全局底部迷你播放器 -->
-  <div id="aplayer-mini"></div>
-  <script>
-  document.addEventListener('DOMContentLoaded', function() {
-    var miniAp = new APlayer({
-      container: document.getElementById('aplayer-mini'),
-      mini: true,
-      autoplay: false,
-      mutex: true,
-      preload: 'auto',
-      volume: 0.7,
-      theme: '#8B6914',
-      audio: []
-    });
-
-    // 加载 QQ 音乐歌单
-    var metingApi = 'https://api.injahow.cn/meting/?server=tencent&type=playlist&id=9698871778';
-    fetch(metingApi)
-      .then(function(res) { return res.json(); })
-      .then(function(data) {
-        var audios = data.map(function(song) {
-          return {
-            name: song.title || song.name,
-            artist: song.author || song.artist,
-            url: song.url,
-            cover: song.pic,
-            lrc: song.lrc
-          };
-        });
-        miniAp.list.add(audios);
-      })
-      .catch(function(err) {
-        console.log('Mini player Meting error, trying alternative...', err);
-        var altApi = 'https://meting.qjqq.cn/?server=tencent&type=playlist&id=9698871778';
-        fetch(altApi)
-          .then(function(res) { return res.json(); })
-          .then(function(data) {
-            var audios = data.map(function(song) {
-              return {
-                name: song.title || song.name,
-                artist: song.author || song.artist,
-                url: song.url,
-                cover: song.pic,
-                lrc: song.lrc
-              };
-            });
-            miniAp.list.add(audios);
-          });
-      });
-  });
-  </script>
 </body>
 </html>

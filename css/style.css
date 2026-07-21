@@ -315,17 +315,17 @@ body {
 }
 #header:before {
   top: 0;
-  background: -webkit-linear-gradient(rgba(0,0,0,0.2), transparent);
-  background: -moz-linear-gradient(rgba(0,0,0,0.2), transparent);
-  background: -ms-linear-gradient(rgba(0,0,0,0.2), transparent);
-  background: linear-gradient(rgba(0,0,0,0.2), transparent);
+  background: -webkit-linear-gradient(rgba(0,0,0,0.15), transparent);
+  background: -moz-linear-gradient(rgba(0,0,0,0.15), transparent);
+  background: -ms-linear-gradient(rgba(0,0,0,0.15), transparent);
+  background: linear-gradient(rgba(0,0,0,0.15), transparent);
 }
 #header:after {
   bottom: 0;
-  background: -webkit-linear-gradient(transparent, rgba(0,0,0,0.2));
-  background: -moz-linear-gradient(transparent, rgba(0,0,0,0.2));
-  background: -ms-linear-gradient(transparent, rgba(0,0,0,0.2));
-  background: linear-gradient(transparent, rgba(0,0,0,0.2));
+  background: -webkit-linear-gradient(transparent, rgba(0,0,0,0.15));
+  background: -moz-linear-gradient(transparent, rgba(0,0,0,0.15));
+  background: -ms-linear-gradient(transparent, rgba(0,0,0,0.15));
+  background: linear-gradient(transparent, rgba(0,0,0,0.15));
 }
 #header-outer {
   height: 100%;
@@ -341,17 +341,48 @@ body {
   left: 0;
   width: 100%;
   height: 100%;
-  background: url("images/banner.jpg") center #000;
-  background-size: cover;
+  background: -webkit-linear-gradient(315deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #258fb8 100%);
+  background: -moz-linear-gradient(315deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #258fb8 100%);
+  background: -ms-linear-gradient(315deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #258fb8 100%);
+  background: linear-gradient(135deg, #1a1a2e 0%, #16213e 40%, #0f3460 70%, #258fb8 100%);
   z-index: -1;
 }
-#header-title {
-  text-align: center;
-  height: 40px;
+.banner-overlay {
+  position: absolute;
+  inset: 0;
+  background: -webkit-radial-gradient(ellipse at 30% 50%, rgba(37,143,184,0.15) 0%, transparent 60%), -webkit-radial-gradient(ellipse at 70% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
+  background: -moz-radial-gradient(ellipse at 30% 50%, rgba(37,143,184,0.15) 0%, transparent 60%), -moz-radial-gradient(ellipse at 70% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
+  background: -ms-radial-gradient(ellipse at 30% 50%, rgba(37,143,184,0.15) 0%, transparent 60%), -ms-radial-gradient(ellipse at 70% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
+  background: radial-gradient(ellipse at 30% 50%, rgba(37,143,184,0.15) 0%, transparent 60%), radial-gradient(ellipse at 70% 80%, rgba(255,255,255,0.04) 0%, transparent 50%);
+}
+.banner-content {
   position: absolute;
   top: 50%;
-  left: 0;
-  margin-top: -20px;
+  left: 50%;
+  -webkit-transform: translate(-50%, -50%);
+  -moz-transform: translate(-50%, -50%);
+  -ms-transform: translate(-50%, -50%);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  z-index: 1;
+}
+.banner-title {
+  font-size: 36px;
+  font-weight: 300;
+  color: #fff;
+  letter-spacing: 4px;
+  margin: 0 0 8px;
+  text-shadow: 0 2px 8px rgba(0,0,0,0.2);
+}
+.banner-subtitle {
+  font-size: 14px;
+  color: rgba(255,255,255,0.6);
+  letter-spacing: 3px;
+  margin: 0;
+  font-weight: 300;
+}
+#header-title {
+  display: none;
 }
 #logo,
 #subtitle {
