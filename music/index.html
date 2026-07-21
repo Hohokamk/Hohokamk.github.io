@@ -82,113 +82,240 @@
         <section id="main"><article class="article article-type-music" itemscope itemprop="blogPost">
   <div class="article-inner">
     <div class="article-entry" itemprop="articleBody">
-      <div class="music-page">
-        <!-- 复古唱片展示区 -->
-        <div class="vinyl-showcase">
-          <div class="vinyl-player">
-            <div class="vinyl-disc" id="vinylDisc">
-              <div class="vinyl-grooves"></div>
-              <div class="vinyl-label">
-                <div class="vinyl-label-inner">
-                  <span class="vinyl-title">♫</span>
-                </div>
+
+      <div class="mu">
+
+        <!-- 顶部：当前播放 -->
+        <div class="mu-hero">
+          <div class="mu-cover" id="muCover">
+            <div class="mu-vinyl">
+              <div class="mu-vinyl-groove"></div>
+              <div class="mu-vinyl-center"></div>
+            </div>
+          </div>
+          <div class="mu-meta">
+            <div class="mu-now-label">NOW PLAYING</div>
+            <h2 class="mu-title" id="muTitle">--</h2>
+            <p class="mu-artist" id="muArtist">Select a track</p>
+          </div>
+        </div>
+
+        <!-- 中部：控制区 -->
+        <div class="mu-controls">
+          <div class="mu-progress">
+            <span class="mu-time" id="muTimeCur">0:00</span>
+            <div class="mu-bar-wrap" id="muBarWrap">
+              <div class="mu-bar">
+                <div class="mu-bar-loaded" id="muBarLoaded"></div>
+                <div class="mu-bar-played" id="muBarPlayed"></div>
               </div>
-              <div class="vinyl-hole"></div>
             </div>
-            <div class="tonearm" id="tonearm">
-              <div class="tonearm-base"></div>
-              <div class="tonearm-arm"></div>
-              <div class="tonearm-head"></div>
-            </div>
+            <span class="mu-time" id="muTimeDur">0:00</span>
           </div>
-          <div class="vinyl-info">
-            <h2 class="music-page-title">Music Collection</h2>
-            <p class="music-page-desc">黑胶唱片 · 时光留声</p>
+          <div class="mu-btns">
+            <button class="mu-btn mu-btn-sm" id="muPrev" title="Previous">
+              <svg viewBox="0 0 24 24"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+            </button>
+            <button class="mu-btn mu-btn-lg" id="muPlay" title="Play">
+              <svg viewBox="0 0 24 24" class="mu-icon-play"><path d="M8 5v14l11-7z"/></svg>
+              <svg viewBox="0 0 24 24" class="mu-icon-pause" style="display:none"><path d="M6 19h4V5H6v14zm8-14v14h4V5h-4z"/></svg>
+            </button>
+            <button class="mu-btn mu-btn-sm" id="muNext" title="Next">
+              <svg viewBox="0 0 24 24"><path d="M6 18l8.5-6L6 6v12zM16 6v12h2V6h-2z"/></svg>
+            </button>
           </div>
         </div>
 
-        <!-- APlayer 容器 -->
-        <div id="aplayer-full" class="aplayer-full-container"></div>
-
-        <!-- 装饰元素 -->
-        <div class="music-decoration">
-          <div class="note note-1">♪</div>
-          <div class="note note-2">♫</div>
-          <div class="note note-3">♩</div>
-          <div class="note note-4">♬</div>
+        <!-- 底部：播放列表 -->
+        <div class="mu-list-wrap">
+          <div class="mu-list-header">
+            <span>PLAYLIST</span>
+            <span class="mu-list-count" id="muListCount">0 tracks</span>
+          </div>
+          <div class="mu-list" id="muList"></div>
         </div>
+
       </div>
+
     </div>
   </div>
 </article>
 
 <script>
-document.addEventListener('DOMContentLoaded', function() {
-  // 初始化全页面 APlayer
-  var ap = new APlayer({
-    container: document.getElementById('aplayer-full'),
-    mini: false,
-    autoplay: false,
-    lrcType: 3,
-    mutex: true,
-    preload: 'auto',
-    volume: 0.7,
-    theme: '#8B6914',
-    audio: []
-  });
+(function() {
+  'use strict';
 
-  // 通过 Meting API 加载 QQ 音乐歌单
-  var metingApi = 'https://api.injahow.cn/meting/?server=tencent&type=playlist&id=9698871778';
-  fetch(metingApi)
-    .then(function(res) { return res.json(); })
-    .then(function(data) {
-      var audios = data.map(function(song) {
+  // ── 配置 ──
+  var PLAYLIST_ID = '9698871778';
+  var API_PRIMARY = 'https://api.injahow.cn/meting/?server=tencent&type=playlist&id=';
+  var API_FALLBACK = 'https://meting.qjqq.cn/?server=tencent&type=playlist&id=';
+
+  // ── 状态 ──
+  var tracks = [];
+  var current = -1;
+  var audio = new Audio();
+  var playing = false;
+
+  // ── DOM ──
+  var $cover    = document.getElementById('muCover');
+  var $title    = document.getElementById('muTitle');
+  var $artist   = document.getElementById('muArtist');
+  var $play     = document.getElementById('muPlay');
+  var $prev     = document.getElementById('muPrev');
+  var $next     = document.getElementById('muNext');
+  var $list     = document.getElementById('muList');
+  var $listCount= document.getElementById('muListCount');
+  var $timeCur  = document.getElementById('muTimeCur');
+  var $timeDur  = document.getElementById('muTimeDur');
+  var $barWrap  = document.getElementById('muBarWrap');
+  var $barLoaded= document.getElementById('muBarLoaded');
+  var $barPlayed= document.getElementById('muBarPlayed');
+  var $iconPlay = $play.querySelector('.mu-icon-play');
+  var $iconPause= $play.querySelector('.mu-icon-pause');
+
+  // ── 工具函数 ──
+  function fmt(sec) {
+    if (!sec || isNaN(sec)) return '0:00';
+    var m = Math.floor(sec / 60);
+    var s = Math.floor(sec % 60);
+    return m + ':' + (s < 10 ? '0' : '') + s;
+  }
+
+  function fetchPlaylist(url) {
+    return fetch(url).then(function(r) { return r.json(); }).then(function(data) {
+      return data.map(function(s) {
         return {
-          name: song.title || song.name,
-          artist: song.author || song.artist,
-          url: song.url,
-          cover: song.pic,
-          lrc: song.lrc
+          title: s.title || s.name || 'Unknown',
+          artist: s.author || s.artist || 'Unknown',
+          url: s.url || '',
+          cover: s.pic || '',
+          lrc: s.lrc || ''
         };
+      }).filter(function(t) { return t.url; });
+    });
+  }
+
+  // ── 加载歌单 ──
+  function loadTracks() {
+    fetchPlaylist(API_PRIMARY + PLAYLIST_ID)
+      .then(function(list) {
+        if (list.length) return init(list);
+        throw new Error('empty');
+      })
+      .catch(function() {
+        fetchPlaylist(API_FALLBACK + PLAYLIST_ID)
+          .then(init)
+          .catch(function() { $title.textContent = 'Failed to load'; });
       });
-      ap.list.add(audios);
-    })
-    .catch(function(err) {
-      console.log('Meting API error, trying alternative...', err);
-      var altApi = 'https://meting.qjqq.cn/?server=tencent&type=playlist&id=9698871778';
-      fetch(altApi)
-        .then(function(res) { return res.json(); })
-        .then(function(data) {
-          var audios = data.map(function(song) {
-            return {
-              name: song.title || song.name,
-              artist: song.author || song.artist,
-              url: song.url,
-              cover: song.pic,
-              lrc: song.lrc
-            };
-          });
-          ap.list.add(audios);
-        })
-        .catch(function(err2) {
-          console.log('All Meting APIs failed:', err2);
-        });
+  }
+
+  // ── 初始化 ──
+  function init(list) {
+    tracks = list;
+    $listCount.textContent = tracks.length + ' tracks';
+    renderList();
+    if (tracks.length > 0) loadTrack(0);
+  }
+
+  // ── 渲染列表 ──
+  function renderList() {
+    $list.innerHTML = '';
+    tracks.forEach(function(t, i) {
+      var item = document.createElement('div');
+      item.className = 'mu-item' + (i === current ? ' active' : '');
+      item.innerHTML =
+        '<span class="mu-item-idx">' + (i + 1) + '</span>' +
+        '<div class="mu-item-info">' +
+          '<div class="mu-item-title">' + t.title + '</div>' +
+          '<div class="mu-item-artist">' + t.artist + '</div>' +
+        '</div>';
+      item.addEventListener('click', function() { loadTrack(i); play(); });
+      $list.appendChild(item);
+    });
+  }
+
+  // ── 加载曲目 ──
+  function loadTrack(i) {
+    current = i;
+    var t = tracks[i];
+    $title.textContent = t.title;
+    $artist.textContent = t.artist;
+    audio.src = t.url;
+    audio.load();
+
+    // 更新封面
+    if (t.cover) {
+      $cover.style.backgroundImage = 'url(' + t.cover + ')';
+      $cover.classList.add('has-cover');
+    } else {
+      $cover.style.backgroundImage = '';
+      $cover.classList.remove('has-cover');
+    }
+
+    // 高亮当前
+    var items = $list.querySelectorAll('.mu-item');
+    items.forEach(function(el, idx) {
+      el.classList.toggle('active', idx === i);
     });
 
-  // 唱片旋转控制
-  var vinylDisc = document.getElementById('vinylDisc');
-  var tonearm = document.getElementById('tonearm');
+    if (playing) play();
+  }
 
-  ap.on('play', function() {
-    vinylDisc.classList.add('spinning');
-    tonearm.classList.add('playing');
+  // ── 播放控制 ──
+  function play() {
+    audio.play();
+    playing = true;
+    $iconPlay.style.display = 'none';
+    $iconPause.style.display = 'block';
+    $cover.classList.add('spinning');
+  }
+
+  function pause() {
+    audio.pause();
+    playing = false;
+    $iconPlay.style.display = 'block';
+    $iconPause.style.display = 'none';
+    $cover.classList.remove('spinning');
+  }
+
+  function toggle() { playing ? pause() : play(); }
+  function prev()   { loadTrack((current - 1 + tracks.length) % tracks.length); }
+  function next()   { loadTrack((current + 1) % tracks.length); }
+
+  // ── 事件绑定 ──
+  $play.addEventListener('click', toggle);
+  $prev.addEventListener('click', prev);
+  $next.addEventListener('click', next);
+
+  audio.addEventListener('timeupdate', function() {
+    if (!audio.duration) return;
+    $timeCur.textContent = fmt(audio.currentTime);
+    $timeDur.textContent = fmt(audio.duration);
+    $barPlayed.style.width = (audio.currentTime / audio.duration * 100) + '%';
   });
 
-  ap.on('pause', function() {
-    vinylDisc.classList.remove('spinning');
-    tonearm.classList.remove('playing');
+  audio.addEventListener('progress', function() {
+    if (audio.buffered.length > 0 && audio.duration) {
+      $barLoaded.style.width = (audio.buffered.end(audio.buffered.length - 1) / audio.duration * 100) + '%';
+    }
   });
-});
+
+  audio.addEventListener('ended', next);
+
+  // 进度条拖拽
+  var dragging = false;
+  function seek(e) {
+    var rect = $barWrap.getBoundingClientRect();
+    var pct = Math.max(0, Math.min(1, (e.clientX - rect.left) / rect.width));
+    if (audio.duration) audio.currentTime = pct * audio.duration;
+  }
+  $barWrap.addEventListener('mousedown', function(e) { dragging = true; seek(e); });
+  document.addEventListener('mousemove', function(e) { if (dragging) seek(e); });
+  document.addEventListener('mouseup', function() { dragging = false; });
+
+  // ── 启动 ──
+  loadTracks();
+})();
 </script>
 </section>
         
