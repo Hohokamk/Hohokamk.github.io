@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Memory Lane 路 鍥炲繂闀垮粖</title>
+<title>Memory Lane · 回忆长廊</title>
 <style>
 /* ============================================================
    CSS RESET & BASE
@@ -19,7 +19,7 @@
   --bg-card: rgba(30, 30, 30, 0.75);
   --text: #e0dcd5;
   --text-dim: #9a9690;
-  --accent: #c4a97d;         /* 娓╂鼎閲戣壊 鈥?鍥炲繂鎰?*/
+  --accent: #c4a97d;         /* 温润金色 �?回忆�?*/
   --accent-soft: rgba(196, 169, 125, 0.12);
   --glass-bg: rgba(20, 20, 20, 0.72);
   --glass-border: rgba(255, 255, 255, 0.06);
@@ -128,7 +128,7 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px 160px; /* 搴曢儴鐣欏嚭鎾斁鍣ㄧ┖闂?*/
+  padding: 40px 20px 160px; /* 底部留出播放器空�?*/
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
@@ -168,7 +168,7 @@ body {
   font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
 }
 
-/* 鎺у埗鏍?*/
+/* 控制�?*/
 .photo-controls {
   display: flex;
   align-items: center;
@@ -216,7 +216,7 @@ body {
 }
 
 /* ============================================================
-   BOTTOM MUSIC PLAYER 鈥?姣涚幓鐠冩挱鏀惧櫒
+   BOTTOM MUSIC PLAYER �?毛玻璃播放器
    ============================================================ */
 .music-player {
   position: fixed;
@@ -287,7 +287,7 @@ body {
   text-overflow: ellipsis;
 }
 
-/* 鎾斁鎺у埗 */
+/* 播放控制 */
 .player-btns {
   display: flex;
   align-items: center;
@@ -384,7 +384,7 @@ body {
   pointer-events: none;
 }
 
-/* 鎾斁鍣ㄨ甯冨眬 */
+/* 播放器行布局 */
 .player-top-row {
   display: flex;
   align-items: center;
@@ -397,7 +397,7 @@ body {
 }
 
 /* ============================================================
-   RESPONSIVE 鈥?绉诲姩绔€傞厤
+   RESPONSIVE �?移动端适配
    ============================================================ */
 @media (max-width: 640px) {
   .music-player {
@@ -451,7 +451,7 @@ body {
      ============================================================ -->
 <div class="entry-overlay" id="entryOverlay">
   <div class="entry-icon">
-    <!-- 鎬€琛?/ 璁板繂鍥炬爣 -->
+    <!-- 怀�?/ 记忆图标 -->
     <svg viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="10"/>
       <polyline points="12 6 12 12 16 14"/>
@@ -472,7 +472,7 @@ body {
 
   <div class="photo-controls">
     <button class="ctrl-btn" id="prevBtn" aria-label="涓婁竴寮?>鈼€</button>
-    <button class="ctrl-btn play-btn" id="playPauseBtn" aria-label="鏆傚仠/鎾斁">鈴?/button>
+    <button class="ctrl-btn play-btn" id="playPauseBtn" aria-label="暂停/播放">�?/button>
     <button class="ctrl-btn" id="nextBtn" aria-label="涓嬩竴寮?>鈻?/button>
   </div>
 </main>
@@ -491,10 +491,10 @@ body {
       <span class="player-title" id="songTitle">鈥?/span>
       <span class="player-artist" id="songArtist">鈥?/span>
     </div>
-    <!-- 鎾斁鎸夐挳 -->
+    <!-- 播放按钮 -->
     <div class="player-btns">
       <button class="player-btn" id="prevTrackBtn" aria-label="涓婁竴鏇?>鈴?/button>
-      <button class="player-btn play-pause" id="playPauseTrackBtn" aria-label="鎾斁/鏆傚仠">鈻?/button>
+      <button class="player-btn play-pause" id="playPauseTrackBtn" aria-label="播放/暂停">�?/button>
       <button class="player-btn" id="nextTrackBtn" aria-label="涓嬩竴鏇?>鈴?/button>
     </div>
     <!-- 闊抽噺 -->
@@ -523,7 +523,7 @@ body {
 <script>
 /* ==============================================================
    馃摳 鐓х墖閰嶇疆 鈥?灏嗕綘鐨勭収鐗囨枃浠跺悕濉叆涓嬫柟鏁扮粍
-   鐓х墖鏂囦欢鏀惧湪 /photos/ 鐩綍涓嬶紝鏀寔 jpg / png / webp
+   照片文件放在 /photos/ 目录下，支持 jpg / png / webp
    ============================================================== */
 const photoList = [
   'photos/1755224348722.webp',
@@ -669,28 +669,84 @@ const photoList = [
 
 /* ==============================================================
    馃幍 闊充箰閰嶇疆 鈥?灏嗕綘鐨勯煶涔愪俊鎭～鍏ヤ笅鏂规暟缁?
-   闊抽鏂囦欢鏀惧湪 /music/ 鐩綍涓嬶紝寤鸿浣跨敤 mp3 鏍煎紡
+   音频文件放在 /music/ 目录下，建议使用 mp3 格式
    title  : 姝屾洸鍚?
    artist : 姝屾墜/鑹烘湳瀹?
    src    : 闊抽鏂囦欢璺緞
-   cover  : 涓撹緫灏侀潰鍥捐矾寰勶紙澶嶇敤 photos 閲岀殑鐓х墖鎴栫嫭绔嬪皝闈㈢殕鍙級
+   cover  : 专辑封面图路径（复用 photos 里的照片或独立封面皆可）
    ============================================================== */
 const musicList = [
-  { title: 'Moonlight Sonata',  artist: 'Beethoven',  src: 'music/song1.mp3', cover: 'photos/1755224348722.webp' },
-  { title: 'Clair de Lune',     artist: 'Debussy',    src: 'music/song2.mp3', cover: 'photos/1755224371362.webp' },
-  { title: 'Gymnopedie No.1',   artist: 'Satie',      src: 'music/song3.mp3', cover: 'photos/1755224385563.webp' },
+  { title: '红蔷薇白玫瑰', artist: 'G.E.M. 邓紫棋', src: 'music/G.E.M. 邓紫棋 - 红蔷薇白玫瑰.mp3', cover: 'photos/1755224348722.webp' },
+  { title: 'Katrina (Demo)', artist: '陶喆', src: 'music/Katrina_(Demo)-陶喆-56058630.mp3', cover: 'photos/1755224371362.webp' },
+  { title: 'Love Song', artist: '方大同', src: 'music/Love_Song-方大同-349233.mp3', cover: 'photos/1755224385563.webp' },
+  { title: 'One Day', artist: 'MatisYahu', src: 'music/One_Day-MatisYahu-150377795.mp3', cover: 'photos/1758235038025.webp' },
+  { title: '世界赠予我的', artist: '王菲', src: 'music/世界赠予我的-王菲-452792892.mp3', cover: 'photos/1762661020692.webp' },
+  { title: '起风了', artist: '买辣椒也用券', src: 'music/买辣椒也用券 - 起风了 (旧版).mp3', cover: 'photos/1767605618202.webp' },
+  { title: '晚风', artist: '伍佰', src: 'music/伍佰 - 晚风.mp3', cover: 'photos/1768449089793.webp' },
+  { title: '刚好遇见你', artist: '李玉刚', src: 'music/刚好遇见你-李玉刚-9950164.mp3', cover: 'photos/1774837120000.webp' },
+  { title: '七里香', artist: '周杰伦', src: 'music/周杰伦 - 七里香.mp3', cover: 'photos/1776270293478.webp' },
+  { title: '你听得到', artist: '周杰伦', src: 'music/周杰伦 - 你听得到.mp3', cover: 'photos/1778404545114.webp' },
+  { title: '借口', artist: '周杰伦', src: 'music/周杰伦 - 借口.mp3', cover: 'photos/1778807609961.webp' },
+  { title: '半岛铁盒', artist: '周杰伦', src: 'music/周杰伦 - 半岛铁盒.mp3', cover: 'photos/1779942789868.webp' },
+  { title: '发如雪', artist: '周杰伦', src: 'music/周杰伦 - 发如雪.mp3', cover: 'photos/1783259154458.webp' },
+  { title: '听妈妈的话', artist: '周杰伦', src: 'music/周杰伦 - 听妈妈的话.mp3', cover: 'photos/1783300046430_7222_2478.webp' },
+  { title: '我不配', artist: '周杰伦', src: 'music/周杰伦 - 我不配.mp3', cover: 'photos/1783350998584.webp' },
+  { title: '手写的从前', artist: '周杰伦', src: 'music/周杰伦 - 手写的从前.mp3', cover: 'photos/1783493122362.webp' },
+  { title: '晴天', artist: '周杰伦', src: 'music/周杰伦 - 晴天.mp3', cover: 'photos/1783569712702.webp' },
+  { title: '暗号', artist: '周杰伦', src: 'music/周杰伦 - 暗号.mp3', cover: 'photos/1783959974371.webp' },
+  { title: '最长的电影', artist: '周杰伦', src: 'music/周杰伦 - 最长的电影.mp3', cover: 'photos/1784187029514.webp' },
+  { title: '枫', artist: '周杰伦', src: 'music/周杰伦 - 枫.mp3', cover: 'photos/1784187042522.webp' },
+  { title: '爱在西元前', artist: '周杰伦', src: 'music/周杰伦 - 爱在西元前.mp3', cover: 'photos/1784221916379.webp' },
+  { title: '爷爷泡的茶', artist: '周杰伦', src: 'music/周杰伦 - 爷爷泡的茶.mp3', cover: 'photos/1784992313337.webp' },
+  { title: '稻香', artist: '周杰伦', src: 'music/周杰伦 - 稻香.mp3', cover: 'photos/957c350d8424e805b141f68020b137a0536fb9807c6e2bfd39d89854efad7802.webp' },
+  { title: '等你下课', artist: '周杰伦', src: 'music/周杰伦 - 等你下课(with 杨瑞代).mp3', cover: 'photos/AlbumCover_-12178440611782707676193.webp' },
+  { title: '简单爱', artist: '周杰伦', src: 'music/周杰伦 - 简单爱.mp3', cover: 'photos/AlbumCover_-12626607681783299991983.webp' },
+  { title: '花开忘忧', artist: '周深', src: 'music/周深 - 花开忘忧.mp3', cover: 'photos/Camera_1040g3k031hi5l52t3s5g5oamco50kb75h4tk7uo.webp' },
+  { title: '我怀念的', artist: '孙燕姿', src: 'music/孙燕姿 - 我怀念的.mp3', cover: 'photos/Camera_XHS_17522982688341040g008316rbmflv3q405piesbqhoki9rd836bo.webp' },
+  { title: '第一天', artist: '孙燕姿', src: 'music/孙燕姿 - 第一天.mp3', cover: 'photos/Camera_XHS_17522982746251040g008316rbmflv3q5g5piesbqhoki93oag1vg.webp' },
+  { title: '安和桥', artist: '宋冬野', src: 'music/安和桥-宋冬野-332430532.mp3', cover: 'photos/Camera_XHS_17522982767531040g008316rbmflv3q605piesbqhoki950hp37o.webp' },
+  { title: '小酒窝', artist: '林俊杰/蔡卓妍', src: 'music/小酒窝-《爱情睡醒了》电视剧插曲-林俊杰_蔡卓妍-27783249.mp3', cover: 'photos/Camera_XHS_17522985704261040g00831d40a52b0s405pa69o5j8v2reg4eoto.webp' },
+  { title: '心中的日月', artist: '王力宏', src: 'music/心中的日月-王力宏-102433.mp3', cover: 'photos/Camera_XHS_17622710599751040g2sg31dd5ilr10sd05p6b5aqiot3sjfrbj0o.webp' },
+  { title: '我们俩', artist: '郭顶', src: 'music/我们俩-郭顶-528817.mp3', cover: 'photos/Camera_XHS_17830858553011040g00831kfl01502u3g4a5afjbliv80hmjjvv0.webp' },
+  { title: '才二十三', artist: '方大同', src: 'music/才二十三-方大同-407348614.mp3', cover: 'photos/Image_1753143688051.webp' },
+  { title: '无缘', artist: '陶喆', src: 'music/无缘-陶喆-103133.mp3', cover: 'photos/Image_1753504657814.webp' },
+  { title: '暗恋', artist: '陶喆', src: 'music/暗恋-陶喆-551423.mp3', cover: 'photos/Image_1757593437134.webp' },
+  { title: '年少有为', artist: '李荣浩', src: 'music/李荣浩 - 年少有为.mp3', cover: 'photos/IMG20231021074135.webp' },
+  { title: '洋葱', artist: '杨宗纬', src: 'music/杨宗纬 - 洋葱.mp3', cover: 'photos/IMG20240605154512.webp' },
+  { title: '东西', artist: '林俊呈', src: 'music/林俊呈 - 东西.mp3', cover: 'photos/IMG20240730110411.webp' },
+  { title: '最后一页', artist: '江语晨', src: 'music/江语晨 - 最后一页.mp3', cover: 'photos/IMG20240915110950.webp' },
+  { title: '泪桥', artist: '伍佰', src: 'music/泪桥-伍佰___China_Blue-56102282.mp3', cover: 'photos/IMG_20250615_181610.webp' },
+  { title: '流沙', artist: '陶喆', src: 'music/流沙-陶喆-320411.mp3', cover: 'photos/IMG_20250615_182212.webp' },
+  { title: '夏天的风', artist: '温岚', src: 'music/温岚 - 夏天的风(1).mp3', cover: 'photos/IMG_20250615_182218.webp' },
+  { title: '花田错', artist: '王力宏', src: 'music/王力宏 - 花田错.mp3', cover: 'photos/IMG_20250615_183244.webp' },
+  { title: '瘦子 (Skinny Love)', artist: '丁世光', src: 'music/瘦子_(Skinny_Love)-丁世光-349822132.mp3', cover: 'photos/IMG_20250616_144824.webp' },
+  { title: '小宇', artist: '蓝心羽', src: 'music/蓝心羽 - 小宇.mp3', cover: 'photos/IMG_20250617_044425.webp' },
+  { title: '素颜', artist: '许嵩/何曼婷', src: 'music/许嵩、何曼婷 - 素颜.mp3', cover: 'photos/IMG_20250617_053855.webp' },
+  { title: '成都', artist: '赵雷', src: 'music/赵雷 - 成都.mp3', cover: 'photos/IMG_20250622_065543.webp' },
+  { title: '画', artist: '赵雷', src: 'music/赵雷 - 画.mp3', cover: 'photos/IMG_20250622_191743.webp' },
+  { title: '程艾影', artist: '赵雷', src: 'music/赵雷 - 程艾影.mp3', cover: 'photos/IMG_20250628_080526.webp' },
+  { title: '鼓楼', artist: '赵雷', src: 'music/赵雷 - 鼓楼.mp3', cover: 'photos/IMG_20250706_061802.webp' },
+  { title: '越来越不懂', artist: '蔡健雅', src: 'music/越来越不懂-蔡健雅-318660.mp3', cover: 'photos/IMG_20250706_063439.webp' },
+  { title: '这世界那么多人', artist: '莫文蔚', src: 'music/这世界那么多人-《我要我们在一起》电影主题曲-莫文蔚-176704915.mp3', cover: 'photos/IMG_20250706_080024.webp' },
+  { title: '岁月如歌', artist: '陈奕迅', src: 'music/陈奕迅 - 岁月如歌.mp3', cover: 'photos/IMG_20250713_172451.webp' },
+  { title: '历历万乡', artist: '陈粒', src: 'music/陈粒 - 历历万乡.mp3', cover: 'photos/IMG_20250713_172500.webp' },
+  { title: 'Susan 说', artist: '陶喆', src: 'music/陶喆 - Susan 说.mp3', cover: 'photos/IMG_20250717_115328.webp' },
+  { title: '雨天', artist: '孙燕姿', src: 'music/雨天-孙燕姿-15899822.mp3', cover: 'photos/IMG_20250717_180104.webp' },
+  { title: '雨爱', artist: '杨丞琳', src: 'music/雨爱-杨丞琳-1035026.mp3', cover: 'photos/IMG_20250719_185242.webp' },
+  { title: '青花', artist: '周传雄', src: 'music/青花-周传雄-320462.mp3', cover: 'photos/IMG_20250719_192344.webp' },
+  { title: '黄昏', artist: '周传雄', src: 'music/黄昏-周传雄-1044318.mp3', cover: 'photos/IMG_20250719_221631.webp' }
 ];
 
 /* ==============================================================
-   鍏ㄥ眬鐘舵€?
+   全局状�?
    ============================================================== */
 let photoIndex = 0;              // 褰撳墠鐓х墖绱㈠紩
-let slideshowRunning = true;     // 骞荤伅鐗囨槸鍚﹁嚜鍔ㄦ挱鏀?
-let slideshowTimer = null;       // 骞荤伅鐗囧畾鏃跺櫒 ID
-const SLIDESHOW_INTERVAL = 5000; // 鑷姩鍒囨崲闂撮殧锛堟绉掞級
+let slideshowRunning = true;     // 幻灯片是否自动播�?
+let slideshowTimer = null;       // 幻灯片定时器 ID
+const SLIDESHOW_INTERVAL = 5000; // 自动切换间隔（毫秒）
 
 let musicIndex = 0;              // 褰撳墠闊充箰绱㈠紩
-let isPlaying = false;           // 闊充箰鏄惁鍦ㄦ挱鏀?
+let isPlaying = false;           // 音乐是否在播�?
 let volume = 0.7;                // 闊抽噺 (0鈥?锛?
 let repeatMode = 'all';          // 'all' | 'one'
 
@@ -740,7 +796,7 @@ function clamp(val, min, max) {
    鐓х墖骞荤伅鐗囬€昏緫
    ============================================================== */
 function updatePhoto() {
-  // 娣″嚭 鈫?鎹㈠浘 鈫?娣″叆
+  // 淡出 �?换图 �?淡入
   $photoImg.classList.remove('active');
   setTimeout(() => {
     $photoImg.src = photoList[photoIndex];
@@ -786,7 +842,7 @@ function toggleSlideshow() {
 }
 
 /* ==============================================================
-   闊充箰鎾斁鍣ㄩ€昏緫
+   音乐播放器逻辑
    ============================================================== */
 function loadTrack(index) {
   musicIndex = ((index % musicList.length) + musicList.length) % musicList.length;
@@ -803,7 +859,7 @@ function loadTrack(index) {
   $currentTime.textContent = '00:00';
   $durationTime.textContent = '00:00';
 
-  // 鏆傚仠鏃嬭浆鍔ㄧ敾
+  // 暂停旋转动画
   $coverWrap.classList.remove('playing');
 
   if (isPlaying) {
@@ -823,7 +879,7 @@ function togglePlay() {
     audio.play().then(() => {
       $coverWrap.classList.add('playing');
     }).catch(() => {
-      // 娴忚鍣ㄦ嫤鎴嚜鍔ㄦ挱鏀?鈥?涓嶅鐞?
+      // 浏览器拦截自动播�?�?不处�?
     });
   }
   isPlaying = !isPlaying;
@@ -840,7 +896,7 @@ function nextTrack() {
 }
 
 function prevTrack() {
-  // 濡傛灉鎾斁瓒呰繃 3 绉掞紝閲嶆挱褰撳墠鏇茬洰锛涘惁鍒欏垏涓婁竴鏇?
+  // 如果播放超过 3 秒，重播当前曲目；否则切上一�?
   if (audio.currentTime > 3) {
     audio.currentTime = 0;
     if (!isPlaying) togglePlay();
@@ -855,7 +911,7 @@ function setVolume(val) {
   audio.volume = volume;
   $volumeFill.style.width = (volume * 100) + '%';
 
-  // 鏇存柊闊抽噺鍥炬爣
+  // 更新音量图标
   if (volume === 0) {
     $volumeIcon.textContent = '馃攪';
   } else if (volume < 0.3) {
@@ -899,25 +955,25 @@ function seekVolume(e) {
 // --- 鍏ュ彛閬僵 ---
 $entryBtn.addEventListener('click', () => {
   $entryOverlay.classList.add('hidden');
-  // 灏濊瘯鎾斁闊充箰锛堢幇浠ｆ祻瑙堝櫒鍙兘鎷︽埅锛岀敤鎴峰啀鎵嬪姩鐐规挱鏀惧櫒鍗冲彲锛?
+  // 尝试播放音乐（现代浏览器可能拦截，用户再手动点播放器即可�?
   loadTrack(0);
   audio.play().then(() => {
     isPlaying = true;
     $coverWrap.classList.add('playing');
     updatePlayPauseBtn();
   }).catch(() => {
-    // 鑷姩鎾斁琚嫤鎴?鈥?鐢ㄦ埛闇€瑕佹墜鍔ㄧ偣鍑绘挱鏀?
+    // 自动播放被拦�?�?用户需要手动点击播�?
     isPlaying = false;
     updatePlayPauseBtn();
   });
 });
 
-// --- 鐓х墖鎺у埗 ---
+// --- 照片控制 ---
 $prevBtn.addEventListener('click', prevPhoto);
 $nextBtn.addEventListener('click', nextPhoto);
 $playPauseBtn.addEventListener('click', toggleSlideshow);
 
-// --- 閿洏蹇嵎閿?---
+// --- 键盘快捷�?---
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   switch (e.key) {
@@ -928,7 +984,7 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// --- 闊充箰鎾斁鍣ㄤ簨浠?---
+// --- 音乐播放器事�?---
 $playPauseTrack.addEventListener('click', togglePlay);
 $prevTrackBtn.addEventListener('click', prevTrack);
 $nextTrackBtn.addEventListener('click', nextTrack);
@@ -974,7 +1030,7 @@ document.addEventListener('mousemove', (e) => {
 document.addEventListener('mouseup', () => { draggingProgress = false; });
 $progressTrack.addEventListener('click', seekProgress);
 
-// 绉诲姩绔Е鎽歌繘搴︽潯
+// 移动端触摸进度条
 $progressTrack.addEventListener('touchstart', (e) => {
   draggingProgress = true;
   seekProgress(e.touches[0]);
@@ -996,7 +1052,7 @@ document.addEventListener('mousemove', (e) => {
 document.addEventListener('mouseup', () => { draggingVolume = false; });
 $volumeTrack.addEventListener('click', seekVolume);
 
-// 绉诲姩绔Е鎽搁煶閲?
+// 移动端触摸音�?
 $volumeTrack.addEventListener('touchstart', (e) => {
   draggingVolume = true;
   seekVolume(e.touches[0]);
@@ -1006,13 +1062,13 @@ document.addEventListener('touchmove', (e) => {
 });
 document.addEventListener('touchend', () => { draggingVolume = false; });
 
-// 闊抽噺鍥炬爣鐐瑰嚮闈欓煶
+// 音量图标点击静音
 $volumeIcon.addEventListener('click', toggleMute);
 
 // 鍙屽嚮灏侀潰鍒囨崲寰幆妯″紡
 $coverWrap.addEventListener('dblclick', () => {
   repeatMode = repeatMode === 'all' ? 'one' : 'all';
-  // 鐭殏瑙嗚鍙嶉
+  // 短暂视觉反馈
   $coverWrap.style.boxShadow = repeatMode === 'one'
     ? '0 0 16px rgba(196,169,125,0.5)'
     : 'none';
@@ -1024,7 +1080,7 @@ $coverWrap.addEventListener('dblclick', () => {
    ============================================================== */
 function init() {
   if (photoList.length > 0) {
-    // 闅忔満璧峰鐓х墖锛屽鍔犳柊椴滄劅
+    // 随机起始照片，增加新鲜感
     photoIndex = Math.floor(Math.random() * photoList.length);
     $photoImg.src = photoList[photoIndex];
     $photoImg.classList.add('active');
@@ -1037,7 +1093,7 @@ function init() {
   // 棰勮闊抽噺
   setVolume(volume);
 
-  // 棰勮绗竴棣栨瓕鏇蹭俊鎭紙涓嶈嚜鍔ㄥ姞杞介煶棰戞枃浠讹紝绛夌敤鎴疯繘鍏ュ悗鍐嶅姞杞斤級
+  // 预设第一首歌曲信息（不自动加载音频文件，等用户进入后再加载）
   if (musicList.length > 0) {
     $songTitle.textContent = musicList[0].title;
     $songArtist.textContent = musicList[0].artist;
