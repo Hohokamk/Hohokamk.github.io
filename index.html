@@ -3,530 +3,1063 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Memory Lane · 回忆长廊</title>
+<title>Hohokam // Digital Anomaly</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@300;400;500;700&family=Space+Grotesk:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 <style>
-/* ============================================================
-   CSS RESET & BASE
-   ============================================================ */
-*, *::before, *::after {
-  margin: 0;
-  padding: 0;
-  box-sizing: border-box;
-}
-
+/* ═══════════════════════════════════════════
+   CSS VARIABLES & RESET
+   ═══════════════════════════════════════════ */
 :root {
-  --bg: #121212;
-  --bg-card: rgba(30, 30, 30, 0.75);
-  --text: #e0dcd5;
-  --text-dim: #9a9690;
-  --accent: #c4a97d;         /* 温润金色 �?回忆�?*/
-  --accent-soft: rgba(196, 169, 125, 0.12);
-  --glass-bg: rgba(20, 20, 20, 0.72);
-  --glass-border: rgba(255, 255, 255, 0.06);
-  --radius: 16px;
-  --radius-sm: 10px;
-  --shadow-card: 0 8px 40px rgba(0, 0, 0, 0.45);
-  --transition: 0.4s cubic-bezier(0.25, 0.1, 0.25, 1);
+  --bg: #0a0a0f;
+  --bg-card: rgba(16, 16, 24, 0.85);
+  --bg-card-hover: rgba(24, 24, 36, 0.95);
+  --text: #e8e6e3;
+  --text-dim: #6b6b7b;
+  --text-muted: #3a3a4a;
+  --neon: #00ff88;
+  --neon-dim: rgba(0, 255, 136, 0.15);
+  --neon-glow: 0 0 20px rgba(0, 255, 136, 0.3);
+  --purple: #a855f7;
+  --purple-dim: rgba(168, 85, 247, 0.15);
+  --pink: #ff006e;
+  --cyan: #00d4ff;
+  --border: rgba(255, 255, 255, 0.06);
+  --border-hover: rgba(0, 255, 136, 0.3);
+  --radius: 12px;
+  --radius-sm: 8px;
+  --mono: 'JetBrains Mono', 'Cascadia Code', 'Consolas', monospace;
+  --sans: 'Space Grotesk', 'PingFang SC', 'Microsoft YaHei', system-ui, sans-serif;
+  --transition: 0.35s cubic-bezier(0.25, 0.1, 0.25, 1);
 }
 
-html, body {
-  height: 100%;
-  overflow: hidden;
-}
-
+*, *::before, *::after { margin: 0; padding: 0; box-sizing: border-box; }
+html { scroll-behavior: smooth; scrollbar-width: thin; scrollbar-color: var(--neon-dim) transparent; }
 body {
-  font-family: "Segoe UI", "PingFang SC", "Microsoft YaHei", system-ui, -apple-system, sans-serif;
-  background-color: var(--bg);
+  font-family: var(--sans);
+  background: var(--bg);
   color: var(--text);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  user-select: none;
-  -webkit-tap-highlight-color: transparent;
+  overflow-x: hidden;
+  line-height: 1.6;
+  cursor: none;
+}
+::-webkit-scrollbar { width: 6px; }
+::-webkit-scrollbar-track { background: transparent; }
+::-webkit-scrollbar-thumb { background: var(--neon-dim); border-radius: 3px; }
+a { color: var(--neon); text-decoration: none; transition: var(--transition); }
+a:hover { text-shadow: var(--neon-glow); }
+
+/* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+   ═══════════════════════════════════════════ */
+.cursor-dot {
+  position: fixed;
+  width: 8px; height: 8px;
+  background: var(--neon);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99999;
+  transition: transform 0.1s ease;
+  mix-blend-mode: difference;
+}
+.cursor-ring {
+  position: fixed;
+  width: 36px; height: 36px;
+  border: 1.5px solid var(--neon);
+  border-radius: 50%;
+  pointer-events: none;
+  z-index: 99998;
+  transition: all 0.15s ease-out;
+  opacity: 0.5;
+}
+.cursor-ring.hover {
+  transform: scale(1.8);
+  border-color: var(--purple);
+  opacity: 0.8;
 }
 
-/* ============================================================
-   ENTRY OVERLAY 鈥?浠紡鎰熷叆鍙ｉ伄缃?
-   ============================================================ */
-.entry-overlay {
+/* ═══════════════════════════════════════════
+   PARTICLE CANVAS
+   ═══════════════════════════════════════════ */
+#particles {
   position: fixed;
   inset: 0;
-  z-index: 1000;
-  background: radial-gradient(ellipse at center, #1a1a1a 0%, #0a0a0a 100%);
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  gap: 32px;
-  transition: opacity 0.9s ease, visibility 0.9s ease;
-}
-.entry-overlay.hidden {
-  opacity: 0;
-  visibility: hidden;
+  z-index: 0;
   pointer-events: none;
 }
 
-.entry-icon {
-  width: 64px;
-  height: 64px;
-  border: 1.5px solid var(--accent);
-  border-radius: 50%;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  animation: pulse-ring 2.5s ease-in-out infinite;
-}
-.entry-icon svg {
-  width: 28px;
-  height: 28px;
-  fill: none;
-  stroke: var(--accent);
-  stroke-width: 1.2;
-}
-
-@keyframes pulse-ring {
-  0%, 100% { box-shadow: 0 0 0 0 rgba(196, 169, 125, 0.35); }
-  50%      { box-shadow: 0 0 0 20px rgba(196, 169, 125, 0); }
-}
-
-.entry-btn {
-  background: transparent;
-  border: 1px solid rgba(255,255,255,0.2);
-  color: var(--text);
-  font-size: 15px;
-  letter-spacing: 0.25em;
-  padding: 14px 48px;
-  border-radius: 50px;
-  cursor: pointer;
-  transition: all var(--transition);
-  font-family: inherit;
-}
-.entry-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-  box-shadow: 0 0 36px rgba(196, 169, 125, 0.18);
-}
-.entry-btn:active {
-  transform: scale(0.96);
-}
-
-.entry-hint {
-  color: var(--text-dim);
-  font-size: 12px;
-  letter-spacing: 0.15em;
-  opacity: 0.5;
-}
-
-/* ============================================================
-   MAIN CONTENT 鈥?骞荤伅鐗囧尯
-   ============================================================ */
-.main-content {
-  flex: 1;
-  width: 100%;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  padding: 40px 20px 160px; /* 底部留出播放器空�?*/
-  overflow-y: auto;
-  -webkit-overflow-scrolling: touch;
-}
-
-/* 鎷嶇珛寰?鑳剁墖鍗＄墖 */
-.photo-frame {
-  position: relative;
-  background: #1c1c1c;
-  border-radius: 6px;
-  padding: 14px 14px 50px 14px;  /* 搴曢儴鐣欑櫧妯℃嫙鎷嶇珛寰?*/
-  box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255,255,255,0.04);
-  max-width: min(520px, 88vw);
-  width: 100%;
-  transition: opacity 0.6s ease;
-}
-
-.photo-frame img {
-  display: block;
-  width: 100%;
-  height: auto;
-  aspect-ratio: 4 / 3;
-  object-fit: cover;
-  border-radius: 2px;
-  transition: opacity 0.5s ease;
-}
-
-/* 璁℃暟 */
-.photo-counter {
-  position: absolute;
-  bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
-  font-size: 13px;
-  letter-spacing: 0.18em;
-  color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
-}
-
-/* 控制�?*/
-.photo-controls {
-  display: flex;
-  align-items: center;
-  gap: 20px;
-  margin-top: 28px;
-}
-
-.ctrl-btn {
-  width: 44px;
-  height: 44px;
-  border-radius: 50%;
-  border: 1px solid rgba(255,255,255,0.12);
-  background: var(--glass-bg);
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
-  color: var(--text);
-  font-size: 18px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: all var(--transition);
-}
-.ctrl-btn:hover {
-  border-color: var(--accent);
-  color: var(--accent);
-}
-.ctrl-btn:active {
-  transform: scale(0.9);
-}
-
-.ctrl-btn.play-btn {
-  width: 52px;
-  height: 52px;
-  font-size: 20px;
-}
-
-/* 娣″叆娣″嚭杩囨浮 */
-.photo-img {
-  opacity: 0;
-  transition: opacity 0.7s ease;
-}
-.photo-img.active {
-  opacity: 1;
-}
-
-/* ============================================================
-   BOTTOM MUSIC PLAYER �?毛玻璃播放器
-   ============================================================ */
-.music-player {
+/* ═══════════════════════════════════════════
+   BOOT SEQUENCE
+   ═══════════════════════════════════════════ */
+.boot-overlay {
   position: fixed;
-  bottom: 0;
-  left: 50%;
-  transform: translateX(-50%);
-  width: min(720px, 100vw);
-  background: var(--glass-bg);
-  backdrop-filter: blur(24px) saturate(1.4);
-  -webkit-backdrop-filter: blur(24px) saturate(1.4);
-  border: 1px solid var(--glass-border);
-  border-bottom: none;
-  border-radius: var(--radius) var(--radius) 0 0;
-  padding: 14px 24px;
-  display: flex;
-  align-items: center;
-  gap: 16px;
-  z-index: 100;
-  box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.5);
-}
-
-/* 灏侀潰 */
-.player-cover-wrap {
-  width: 52px;
-  height: 52px;
-  border-radius: 50%;
-  overflow: hidden;
-  flex-shrink: 0;
-  border: 2px solid rgba(255,255,255,0.08);
-}
-.player-cover-wrap img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  display: block;
-}
-.player-cover-wrap.playing img {
-  animation: spin-disc 8s linear infinite;
-}
-
-@keyframes spin-disc {
-  from { transform: rotate(0deg); }
-  to   { transform: rotate(360deg); }
-}
-
-/* 淇℃伅鍖?*/
-.player-info {
-  flex: 1;
-  min-width: 0;
+  inset: 0;
+  z-index: 10000;
+  background: #000;
   display: flex;
   flex-direction: column;
-  gap: 2px;
-}
-.player-title {
-  font-size: 14px;
-  font-weight: 600;
-  letter-spacing: 0.04em;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  color: var(--text);
-}
-.player-artist {
-  font-size: 12px;
-  color: var(--text-dim);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-/* 播放控制 */
-.player-btns {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  flex-shrink: 0;
-}
-.player-btn {
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
-  border: none;
-  background: transparent;
-  color: var(--text);
-  font-size: 16px;
-  cursor: pointer;
-  display: flex;
-  align-items: center;
   justify-content: center;
-  transition: color 0.2s;
+  align-items: flex-start;
+  padding: 10vh 8vw;
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--neon);
+  transition: opacity 0.8s ease, visibility 0.8s ease;
 }
-.player-btn:hover {
-  color: var(--accent);
+.boot-overlay.hidden { opacity: 0; visibility: hidden; pointer-events: none; }
+.boot-line {
+  opacity: 0;
+  transform: translateY(4px);
+  white-space: nowrap;
+  overflow: hidden;
+  margin-bottom: 6px;
 }
-.player-btn.play-pause {
-  width: 44px;
-  height: 44px;
-  background: rgba(255,255,255,0.06);
-  font-size: 18px;
+.boot-line.visible { opacity: 1; transform: translateY(0); transition: all 0.3s ease; }
+.boot-line .ok { color: var(--neon); }
+.boot-line .warn { color: #ffaa00; }
+.boot-line .fail { color: var(--pink); }
+.boot-line .info { color: var(--cyan); }
+.boot-progress {
+  width: 300px; height: 3px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  margin-top: 20px;
+  overflow: hidden;
+}
+.boot-progress-bar {
+  height: 100%;
+  background: linear-gradient(90deg, var(--neon), var(--cyan));
+  width: 0%;
+  transition: width 0.3s ease;
+  border-radius: 2px;
 }
 
-/* 杩涘害鏉?*/
-.progress-area {
+/* ═══════════════════════════════════════════
+   NAVIGATION
+   ═══════════════════════════════════════════ */
+.nav {
+  position: fixed;
+  top: 0; left: 0; right: 0;
+  z-index: 1000;
+  padding: 16px 40px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  backdrop-filter: blur(20px);
+  -webkit-backdrop-filter: blur(20px);
+  background: rgba(10, 10, 15, 0.7);
+  border-bottom: 1px solid var(--border);
+  transition: var(--transition);
+}
+.nav-logo {
+  font-family: var(--mono);
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--neon);
+  letter-spacing: 2px;
+}
+.nav-logo span { color: var(--text-dim); }
+.nav-links { display: flex; gap: 32px; list-style: none; }
+.nav-links a {
+  font-family: var(--mono);
+  font-size: 12px;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--text-dim);
+  position: relative;
+  padding: 4px 0;
+}
+.nav-links a::after {
+  content: '';
+  position: absolute;
+  bottom: 0; left: 0;
+  width: 0; height: 1px;
+  background: var(--neon);
+  transition: width 0.3s ease;
+}
+.nav-links a:hover { color: var(--neon); }
+.nav-links a:hover::after { width: 100%; }
+.nav-status {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.nav-status .dot {
+  display: inline-block;
+  width: 6px; height: 6px;
+  background: var(--neon);
+  border-radius: 50%;
+  margin-right: 6px;
+  animation: pulse-dot 2s ease-in-out infinite;
+}
+@keyframes pulse-dot {
+  0%, 100% { opacity: 1; box-shadow: 0 0 4px var(--neon); }
+  50% { opacity: 0.4; box-shadow: none; }
+}
+
+/* ═══════════════════════════════════════════
+   HERO SECTION
+   ═══════════════════════════════════════════ */
+.hero {
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  position: relative;
+  padding: 120px 40px 80px;
+}
+.hero-glitch {
+  font-family: var(--mono);
+  font-size: clamp(48px, 8vw, 120px);
+  font-weight: 700;
+  color: var(--text);
+  position: relative;
+  text-align: center;
+  line-height: 1.1;
+}
+.hero-glitch::before,
+.hero-glitch::after {
+  content: attr(data-text);
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 100%;
+}
+.hero-glitch::before {
+  color: var(--cyan);
+  animation: glitch-1 3s infinite linear alternate-reverse;
+  clip-path: polygon(0 0, 100% 0, 100% 35%, 0 35%);
+}
+.hero-glitch::after {
+  color: var(--pink);
+  animation: glitch-2 2s infinite linear alternate-reverse;
+  clip-path: polygon(0 65%, 100% 65%, 100% 100%, 0 100%);
+}
+@keyframes glitch-1 {
+  0%, 90% { transform: translate(0); }
+  92% { transform: translate(-3px, 1px); }
+  94% { transform: translate(3px, -1px); }
+  96% { transform: translate(-2px, 2px); }
+  98% { transform: translate(2px, -2px); }
+  100% { transform: translate(0); }
+}
+@keyframes glitch-2 {
+  0%, 88% { transform: translate(0); }
+  90% { transform: translate(3px, -1px); }
+  93% { transform: translate(-3px, 2px); }
+  96% { transform: translate(2px, 1px); }
+  100% { transform: translate(0); }
+}
+.hero-sub {
+  font-family: var(--mono);
+  font-size: clamp(14px, 2vw, 18px);
+  color: var(--text-dim);
+  margin-top: 24px;
+  letter-spacing: 4px;
+  text-transform: uppercase;
+}
+.hero-sub .typing {
+  border-right: 2px solid var(--neon);
+  animation: blink-caret 0.8s step-end infinite;
+}
+@keyframes blink-caret { 50% { border-color: transparent; } }
+.hero-scroll {
+  position: absolute;
+  bottom: 40px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  animation: float 3s ease-in-out infinite;
+}
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+/* ═══════════════════════════════════════════
+   SECTION COMMON
+   ═══════════════════════════════════════════ */
+.section {
+  position: relative;
+  z-index: 1;
+  padding: 100px 40px;
+  max-width: 1200px;
+  margin: 0 auto;
+}
+.section-header {
+  margin-bottom: 60px;
+}
+.section-tag {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--neon);
+  letter-spacing: 3px;
+  text-transform: uppercase;
+  margin-bottom: 12px;
   display: flex;
   align-items: center;
   gap: 8px;
-  width: 100%;
-  padding: 0 4px;
-  margin-top: 8px;
 }
-.progress-bar-track {
-  flex: 1;
-  height: 4px;
-  background: rgba(255,255,255,0.1);
-  border-radius: 2px;
-  cursor: pointer;
-  position: relative;
+.section-tag::before {
+  content: '//';
+  color: var(--text-muted);
 }
-.progress-bar-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 2px;
-  width: 0%;
-  transition: width 0.1s linear;
-  pointer-events: none;
+.section-title {
+  font-family: var(--sans);
+  font-size: clamp(28px, 4vw, 48px);
+  font-weight: 700;
+  color: var(--text);
+  line-height: 1.2;
 }
-.progress-bar-track:hover .progress-bar-fill {
-  background: #d4bb8a;
-}
-.progress-time {
-  font-size: 10px;
+.section-title .accent { color: var(--neon); }
+.section-desc {
+  font-family: var(--mono);
+  font-size: 13px;
   color: var(--text-dim);
-  font-variant-numeric: tabular-nums;
-  font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
-  min-width: 34px;
+  margin-top: 12px;
+  max-width: 600px;
+}
+
+/* ═══════════════════════════════════════════
+   ABOUT - RPG CHARACTER PANEL
+   ═══════════════════════════════════════════ */
+.about-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 24px;
+}
+.stat-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.stat-card::before {
+  content: '';
+  position: absolute;
+  top: 0; left: 0;
+  width: 100%; height: 2px;
+  background: linear-gradient(90deg, transparent, var(--neon), transparent);
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.stat-card:hover {
+  background: var(--bg-card-hover);
+  border-color: var(--border-hover);
+  transform: translateY(-2px);
+}
+.stat-card:hover::before { opacity: 1; }
+.stat-card.wide { grid-column: 1 / -1; }
+.stat-label {
+  font-family: var(--mono);
+  font-size: 10px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.stat-value {
+  font-family: var(--sans);
+  font-size: 18px;
+  color: var(--text);
+  font-weight: 500;
+}
+.stat-value.neon { color: var(--neon); }
+.stat-bar {
+  width: 100%;
+  height: 4px;
+  background: rgba(255,255,255,0.05);
+  border-radius: 2px;
+  margin-top: 12px;
+  overflow: hidden;
+}
+.stat-bar-fill {
+  height: 100%;
+  border-radius: 2px;
+  transition: width 1.5s cubic-bezier(0.25, 0.1, 0.25, 1);
+  width: 0%;
+}
+.stat-bar-fill.green { background: linear-gradient(90deg, var(--neon), var(--cyan)); }
+.stat-bar-fill.purple { background: linear-gradient(90deg, var(--purple), var(--pink)); }
+.stat-bar-fill.gold { background: linear-gradient(90deg, #f59e0b, #ef4444); }
+.stat-bar-fill.blue { background: linear-gradient(90deg, var(--cyan), var(--purple)); }
+
+.about-quote {
+  font-family: var(--mono);
+  font-size: 14px;
+  color: var(--text-dim);
+  font-style: italic;
+  padding: 20px 24px;
+  border-left: 2px solid var(--neon-dim);
+  margin-top: 16px;
+  line-height: 1.8;
+}
+.about-quote .highlight { color: var(--neon); font-style: normal; }
+
+
+/* ═══════════════════════════════════════════
+   PHOTO GALLERY - THE VOID
+   ═══════════════════════════════════════════ */
+.gallery-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
+  gap: 8px;
+  max-height: 70vh;
+  overflow-y: auto;
+  padding-right: 8px;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon-dim) transparent;
+}
+.gallery-grid::-webkit-scrollbar { width: 4px; }
+.gallery-grid::-webkit-scrollbar-thumb { background: var(--neon-dim); border-radius: 2px; }
+.gallery-item {
+  position: relative;
+  aspect-ratio: 1;
+  overflow: hidden;
+  border-radius: var(--radius-sm);
+  cursor: none;
+  border: 1px solid var(--border);
+  transition: var(--transition);
+}
+.gallery-item img {
+  width: 100%; height: 100%;
+  object-fit: cover;
+  transition: transform 0.5s ease, filter 0.5s ease;
+  filter: grayscale(30%) brightness(0.85);
+}
+.gallery-item:hover {
+  border-color: var(--border-hover);
+  transform: scale(1.03);
+  z-index: 2;
+}
+.gallery-item:hover img {
+  transform: scale(1.1);
+  filter: grayscale(0%) brightness(1);
+}
+.gallery-item::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(180deg, transparent 50%, rgba(0,0,0,0.6));
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.gallery-item:hover::after { opacity: 1; }
+.gallery-counter {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+  margin-top: 16px;
   text-align: right;
 }
 
-/* 闊抽噺 */
-.volume-area {
+/* Lightbox */
+.lightbox {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(0,0,0,0.95);
+  backdrop-filter: blur(30px);
   display: flex;
   align-items: center;
-  gap: 6px;
-  flex-shrink: 0;
+  justify-content: center;
+  opacity: 0;
+  visibility: hidden;
+  transition: all 0.4s ease;
 }
-.volume-icon {
-  font-size: 16px;
+.lightbox.active { opacity: 1; visibility: visible; }
+.lightbox img {
+  max-width: 90vw;
+  max-height: 85vh;
+  object-fit: contain;
+  border-radius: var(--radius);
+  box-shadow: 0 20px 80px rgba(0,0,0,0.5);
+}
+.lightbox-close {
+  position: absolute;
+  top: 24px; right: 24px;
+  width: 44px; height: 44px;
+  border: 1px solid rgba(255,255,255,0.15);
+  border-radius: 50%;
+  background: rgba(0,0,0,0.5);
+  color: var(--text);
+  font-size: 18px;
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  font-family: var(--mono);
+}
+.lightbox-close:hover { border-color: var(--neon); color: var(--neon); }
+.lightbox-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 48px; height: 48px;
+  border: 1px solid rgba(255,255,255,0.1);
+  border-radius: 50%;
+  background: rgba(0,0,0,0.4);
+  color: var(--text);
+  font-size: 20px;
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  font-family: var(--mono);
+}
+.lightbox-nav:hover { border-color: var(--neon); color: var(--neon); }
+.lightbox-prev { left: 24px; }
+.lightbox-next { right: 24px; }
+.lightbox-counter {
+  position: absolute;
+  bottom: 24px;
+  font-family: var(--mono);
+  font-size: 12px;
   color: var(--text-dim);
-  cursor: pointer;
-  line-height: 1;
-}
-.volume-track {
-  width: 72px;
-  height: 3px;
-  background: rgba(255,255,255,0.1);
-  border-radius: 2px;
-  cursor: pointer;
-  position: relative;
-}
-.volume-fill {
-  height: 100%;
-  background: var(--accent);
-  border-radius: 2px;
-  width: 70%;
-  pointer-events: none;
+  letter-spacing: 2px;
 }
 
-/* 播放器行布局 */
-.player-top-row {
+/* ═══════════════════════════════════════════
+   MUSIC PLAYER - SOUNDTRACK
+   ═══════════════════════════════════════════ */
+.player-container {
+  display: grid;
+  grid-template-columns: 340px 1fr;
+  gap: 24px;
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 32px;
+  position: relative;
+  overflow: hidden;
+}
+.player-container::before {
+  content: '';
+  position: absolute;
+  top: -50%; left: -50%;
+  width: 200%; height: 200%;
+  background: radial-gradient(circle at 30% 30%, var(--neon-dim), transparent 50%);
+  opacity: 0.3;
+  pointer-events: none;
+}
+.player-left {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
+  position: relative;
+  z-index: 1;
+}
+.player-vinyl {
+  width: 200px; height: 200px;
+  border-radius: 50%;
+  background: radial-gradient(circle, #1a1a2e 20%, #0d0d15 21%, #0d0d15 38%, #1a1a2e 39%, #1a1a2e 40%, #0d0d15 41%, #0d0d15 58%, #1a1a2e 59%, #1a1a2e 60%, #0d0d15 61%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  box-shadow: 0 8px 40px rgba(0,0,0,0.5);
+  transition: var(--transition);
+}
+.player-vinyl.spinning { animation: spin 3s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.player-vinyl-cover {
+  width: 80px; height: 80px;
+  border-radius: 50%;
+  background-size: cover;
+  background-position: center;
+  border: 2px solid rgba(255,255,255,0.1);
+}
+.player-meta {
+  text-align: center;
+}
+.player-title {
+  font-family: var(--sans);
+  font-size: 18px;
+  font-weight: 600;
+  color: var(--text);
+  margin-bottom: 4px;
+}
+.player-artist {
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-dim);
+}
+.player-controls {
   display: flex;
   align-items: center;
   gap: 16px;
-  width: 100%;
 }
-.player-bottom-row {
+.player-btn {
+  width: 40px; height: 40px;
+  border-radius: 50%;
+  border: 1px solid var(--border);
+  background: transparent;
+  color: var(--text);
+  cursor: none;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: var(--transition);
+  font-size: 14px;
+}
+.player-btn:hover { border-color: var(--neon); color: var(--neon); }
+.player-btn.play {
+  width: 52px; height: 52px;
+  border-color: var(--neon);
+  color: var(--neon);
+  font-size: 18px;
+}
+.player-btn.play:hover { background: var(--neon-dim); box-shadow: var(--neon-glow); }
+.player-progress {
   width: 100%;
-  padding-left: 68px; /* 瀵归綈灏侀潰瀹藉害 */
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+}
+.player-progress-bar {
+  flex: 1;
+  height: 3px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 2px;
+  cursor: none;
+  position: relative;
+  overflow: hidden;
+}
+.player-progress-fill {
+  height: 100%;
+  background: var(--neon);
+  border-radius: 2px;
+  width: 0%;
+  transition: width 0.1s linear;
+}
+.player-right {
+  position: relative;
+  z-index: 1;
+}
+.player-list-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16px;
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+}
+.player-list {
+  max-height: 360px;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: var(--neon-dim) transparent;
+}
+.player-list::-webkit-scrollbar { width: 3px; }
+.player-list::-webkit-scrollbar-thumb { background: var(--neon-dim); border-radius: 2px; }
+.track-item {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 10px 14px;
+  border-radius: var(--radius-sm);
+  cursor: none;
+  transition: var(--transition);
+  border: 1px solid transparent;
+}
+.track-item:hover { background: rgba(255,255,255,0.03); border-color: var(--border); }
+.track-item.active {
+  background: var(--neon-dim);
+  border-color: rgba(0, 255, 136, 0.2);
+}
+.track-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  width: 24px;
+  text-align: center;
+}
+.track-item.active .track-num { color: var(--neon); }
+.track-info { flex: 1; min-width: 0; }
+.track-title {
+  font-family: var(--sans);
+  font-size: 13px;
+  color: var(--text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.track-artist {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-dim);
 }
 
-/* ============================================================
-   RESPONSIVE �?移动端适配
-   ============================================================ */
-@media (max-width: 640px) {
-  .music-player {
-    padding: 10px 14px;
-    gap: 10px;
-    border-radius: var(--radius-sm) var(--radius-sm) 0 0;
-  }
-  .player-cover-wrap {
-    width: 40px;
-    height: 40px;
-  }
-  .player-title { font-size: 13px; }
-  .player-artist { font-size: 11px; }
-  .player-btn {
-    width: 30px;
-    height: 30px;
-    font-size: 14px;
-  }
-  .player-btn.play-pause {
-    width: 38px;
-    height: 38px;
-    font-size: 16px;
-  }
-  .player-bottom-row {
-    padding-left: 50px;
-  }
-  .volume-track {
-    width: 48px;
-  }
-  .main-content {
-    padding: 24px 12px 150px;
-  }
-  .photo-frame {
-    padding: 8px 8px 38px 8px;
-  }
-  .photo-counter {
-    bottom: 8px;
-  }
+/* ═══════════════════════════════════════════
+   CONTACT - TRANSMISSION
+   ═══════════════════════════════════════════ */
+.contact-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+  gap: 16px;
+}
+.contact-card {
+  background: var(--bg-card);
+  border: 1px solid var(--border);
+  border-radius: var(--radius);
+  padding: 28px;
+  text-align: center;
+  transition: var(--transition);
+  position: relative;
+  overflow: hidden;
+}
+.contact-card:hover {
+  border-color: var(--border-hover);
+  transform: translateY(-4px);
+  box-shadow: 0 12px 40px rgba(0,0,0,0.3);
+}
+.contact-card:hover .contact-icon { transform: scale(1.1) rotate(5deg); }
+.contact-icon {
+  font-size: 32px;
+  margin-bottom: 16px;
+  transition: transform 0.4s ease;
+  display: block;
+}
+.contact-label {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--text-muted);
+  letter-spacing: 2px;
+  text-transform: uppercase;
+  margin-bottom: 8px;
+}
+.contact-value {
+  font-family: var(--sans);
+  font-size: 16px;
+  color: var(--text);
+  font-weight: 500;
 }
 
-@media (max-width: 380px) {
-  .player-btns { gap: 4px; }
-  .volume-area { display: none; }
+/* ═══════════════════════════════════════════
+   FOOTER
+   ═══════════════════════════════════════════ */
+.footer {
+  text-align: center;
+  padding: 60px 40px;
+  border-top: 1px solid var(--border);
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text-muted);
+}
+.footer .easter-egg-text {
+  color: var(--text-muted);
+  transition: color 0.3s ease;
+  cursor: none;
+}
+.footer .easter-egg-text:hover { color: var(--neon); }
+
+/* ═══════════════════════════════════════════
+   DISCO MODE
+   ═══════════════════════════════════════════ */
+body.disco-mode { animation: disco-bg 0.5s infinite; }
+body.disco-mode .nav { border-bottom-color: var(--pink); }
+body.disco-mode .stat-card { border-color: var(--purple); }
+body.disco-mode .hero-glitch::before { animation-duration: 0.3s; }
+body.disco-mode .hero-glitch::after { animation-duration: 0.2s; }
+@keyframes disco-bg {
+  0% { background-color: #0a0a0f; }
+  25% { background-color: #1a0a2e; }
+  50% { background-color: #0a1a1e; }
+  75% { background-color: #1e0a0f; }
+  100% { background-color: #0a0a0f; }
+}
+.disco-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 9998;
+  pointer-events: none;
+  background: repeating-linear-gradient(
+    0deg,
+    transparent,
+    transparent 2px,
+    rgba(255, 0, 110, 0.03) 2px,
+    rgba(255, 0, 110, 0.03) 4px
+  );
+  opacity: 0;
+  transition: opacity 0.3s ease;
+}
+.disco-overlay.active { opacity: 1; }
+
+/* ═══════════════════════════════════════════
+   SHY BUTTONS
+   ═══════════════════════════════════════════ */
+.shy-btn {
+  display: inline-block;
+  padding: 12px 28px;
+  border: 1px solid var(--border);
+  border-radius: 50px;
+  font-family: var(--mono);
+  font-size: 12px;
+  color: var(--text);
+  background: transparent;
+  cursor: none;
+  transition: all 0.3s ease;
+  position: relative;
+}
+.shy-btn:hover {
+  border-color: var(--neon);
+  color: var(--neon);
+}
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════════ */
+.reveal {
+  opacity: 0;
+  transform: translateY(30px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+/* ═══════════════════════════════════════════
+   RESPONSIVE
+   ═══════════════════════════════════════════ */
+@media (max-width: 768px) {
+  .nav { padding: 12px 20px; }
+  .nav-links { gap: 16px; }
+  .nav-links a { font-size: 10px; }
+  .nav-status { display: none; }
+  .section { padding: 60px 20px; }
+  .about-grid { grid-template-columns: 1fr; }
+  .player-container { grid-template-columns: 1fr; }
+  .player-vinyl { width: 150px; height: 150px; }
+  .gallery-grid { grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); }
+  .hero { padding: 100px 20px 60px; }
+  .cursor-dot, .cursor-ring { display: none; }
+  body { cursor: auto; }
+  .track-item, .gallery-item, .player-btn, .player-progress-bar,
+  .lightbox-close, .lightbox-nav, .shy-btn, .contact-card { cursor: auto; }
 }
 </style>
 </head>
 <body>
+<!-- Custom Cursor -->
+<div class="cursor-dot" id="cursorDot"></div>
+<div class="cursor-ring" id="cursorRing"></div>
 
-<!-- ============================================================
-     ENTRY OVERLAY 鈥?浠紡鎰熷叆鍙?
-     ============================================================ -->
-<div class="entry-overlay" id="entryOverlay">
-  <div class="entry-icon">
-    <!-- 怀�?/ 记忆图标 -->
-    <svg viewBox="0 0 24 24">
-      <circle cx="12" cy="12" r="10"/>
-      <polyline points="12 6 12 12 16 14"/>
-    </svg>
-  </div>
-  <button class="entry-btn" id="entryBtn">寮€ 鍚?璁?蹇?/button>
-  <span class="entry-hint">ENTER</span>
+<!-- Particle Canvas -->
+<canvas id="particles"></canvas>
+
+<!-- Disco Overlay -->
+<div class="disco-overlay" id="discoOverlay"></div>
+
+<!-- ═══════════════════════════════════════════
+     BOOT SEQUENCE
+     ═══════════════════════════════════════════ -->
+<div class="boot-overlay" id="bootOverlay">
+  <div id="bootLines"></div>
+  <div class="boot-progress"><div class="boot-progress-bar" id="bootProgress"></div></div>
 </div>
 
-<!-- ============================================================
-     MAIN CONTENT 鈥?骞荤伅鐗囧尯
-     ============================================================ -->
-<main class="main-content" id="mainContent">
-  <div class="photo-frame">
-    <img class="photo-img active" id="photoImg" src="" alt="memory" />
-    <span class="photo-counter" id="photoCounter">01 / 01</span>
+<!-- ═══════════════════════════════════════════
+     NAVIGATION
+     ═══════════════════════════════════════════ -->
+<nav class="nav">
+  <div class="nav-logo">HOHOKAM<span>_</span></div>
+  <ul class="nav-links">
+    <li><a href="#about">WHO_AM_I</a></li>
+    <li><a href="#gallery">THE_VOID</a></li>
+    <li><a href="#music">SOUNDTRACK</a></li>
+    <li><a href="#contact">TRANSMISSION</a></li>
+  </ul>
+  <div class="nav-status"><span class="dot"></span>ONLINE</div>
+</nav>
+
+<!-- ═══════════════════════════════════════════
+     HERO
+     ═══════════════════════════════════════════ -->
+<section class="hero">
+  <h1 class="hero-glitch" data-text="HOHOKAM">HOHOKAM</h1>
+  <p class="hero-sub"><span class="typing" id="heroTyping"></span></p>
+  <div class="hero-scroll">[ SCROLL TO DECRYPT ]</div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     ABOUT - WHO AM I
+     ═══════════════════════════════════════════ -->
+<section class="section" id="about">
+  <div class="section-header reveal">
+    <div class="section-tag">CLASSIFIED DOSSIER</div>
+    <h2 class="section-title">WHO <span class="accent">AM_I</span> ?</h2>
+    <p class="section-desc">// 角色面板已解锁 — 属性值仅供参考，实际可能因咖啡摄入量波动</p>
   </div>
 
-  <div class="photo-controls">
-    <button class="ctrl-btn" id="prevBtn" aria-label="涓婁竴寮?>鈼€</button>
-    <button class="ctrl-btn play-btn" id="playPauseBtn" aria-label="暂停/播放">�?/button>
-    <button class="ctrl-btn" id="nextBtn" aria-label="涓嬩竴寮?>鈻?/button>
-  </div>
-</main>
-
-<!-- ============================================================
-     BOTTOM MUSIC PLAYER
-     ============================================================ -->
-<footer class="music-player" id="musicPlayer">
-  <div class="player-top-row">
-    <!-- 灏侀潰 -->
-    <div class="player-cover-wrap" id="coverWrap">
-      <img id="coverImg" src="" alt="cover" />
+  <div class="about-grid reveal">
+    <div class="stat-card">
+      <div class="stat-label">PLAYER_NAME</div>
+      <div class="stat-value neon">Hohokam</div>
     </div>
-    <!-- 淇℃伅 -->
-    <div class="player-info">
-      <span class="player-title" id="songTitle">鈥?/span>
-      <span class="player-artist" id="songArtist">鈥?/span>
+    <div class="stat-card">
+      <div class="stat-label">CLASS</div>
+      <div class="stat-value">全栈炼金术士 / 代码吟游诗人</div>
     </div>
-    <!-- 播放按钮 -->
-    <div class="player-btns">
-      <button class="player-btn" id="prevTrackBtn" aria-label="涓婁竴鏇?>鈴?/button>
-      <button class="player-btn play-pause" id="playPauseTrackBtn" aria-label="播放/暂停">�?/button>
-      <button class="player-btn" id="nextTrackBtn" aria-label="涓嬩竴鏇?>鈴?/button>
+    <div class="stat-card">
+      <div class="stat-label">LEVEL</div>
+      <div class="stat-value neon">Lv.??? (已超出测量范围)</div>
     </div>
-    <!-- 闊抽噺 -->
-    <div class="volume-area">
-      <span class="volume-icon" id="volumeIcon">馃攰</span>
-      <div class="volume-track" id="volumeTrack">
-        <div class="volume-fill" id="volumeFill" style="width:70%"></div>
+    <div class="stat-card">
+      <div class="stat-label">HP / MP</div>
+      <div class="stat-value">████████░░ / ░░░░░░░░░░</div>
+      <div class="stat-bar"><div class="stat-bar-fill green" data-width="82"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">CODING</div>
+      <div class="stat-bar"><div class="stat-bar-fill green" data-width="88"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">COFFINE_DEPENDENCY</div>
+      <div class="stat-bar"><div class="stat-bar-fill purple" data-width="97"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">BUG_CREATION_RATE</div>
+      <div class="stat-bar"><div class="stat-bar-fill gold" data-width="73"></div></div>
+    </div>
+    <div class="stat-card">
+      <div class="stat-label">MUSIC_TASTE</div>
+      <div class="stat-bar"><div class="stat-bar-fill blue" data-width="95"></div></div>
+    </div>
+    <div class="stat-card wide">
+      <div class="stat-label">SYSTEM_LOG</div>
+      <div class="about-quote">
+        "白天写 <span class="highlight">bug</span>，晚上写 <span class="highlight">更多 bug</span>。<br>
+        偶尔假装自己在改变世界，其实只是在和 <span class="highlight">CSS 居中</span> 搏斗。<br>
+        如果我的代码能跑，请不要问为什么 — <span class="highlight">它自己也不知道</span>。"
       </div>
     </div>
   </div>
-  <!-- 杩涘害鏉¤ -->
-  <div class="player-bottom-row">
-    <div class="progress-area">
-      <span class="progress-time" id="currentTime">00:00</span>
-      <div class="progress-bar-track" id="progressTrack">
-        <div class="progress-bar-fill" id="progressFill"></div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     GALLERY - THE VOID
+     ═══════════════════════════════════════════ -->
+<section class="section" id="gallery">
+  <div class="section-header reveal">
+    <div class="section-tag">VISUAL DATA DUMP</div>
+    <h2 class="section-title">THE <span class="accent">VOID</span></h2>
+    <p class="section-desc">// 警告：凝视深渊过久，深渊会给你点赞</p>
+  </div>
+  <div class="gallery-grid reveal" id="galleryGrid"></div>
+  <div class="gallery-counter" id="galleryCounter"></div>
+</section>
+
+<!-- Lightbox -->
+<div class="lightbox" id="lightbox">
+  <button class="lightbox-close" id="lightboxClose">X</button>
+  <button class="lightbox-nav lightbox-prev" id="lightboxPrev">&lt;</button>
+  <img id="lightboxImg" src="" alt="">
+  <button class="lightbox-nav lightbox-next" id="lightboxNext">&gt;</button>
+  <div class="lightbox-counter" id="lightboxCounter"></div>
+</div>
+
+<!-- ═══════════════════════════════════════════
+     MUSIC - SOUNDTRACK
+     ═══════════════════════════════════════════ -->
+<section class="section" id="music">
+  <div class="section-header reveal">
+    <div class="section-tag">AUDIO FREQUENCIES</div>
+    <h2 class="section-title">THE <span class="accent">SOUNDTRACK</span></h2>
+    <p class="section-desc">// 59 首私藏 — 从周杰伦到赵雷，我的灵魂播放列表</p>
+  </div>
+
+  <div class="player-container reveal">
+    <div class="player-left">
+      <div class="player-vinyl" id="playerVinyl">
+        <div class="player-vinyl-cover" id="vinylCover"></div>
       </div>
-      <span class="progress-time" id="durationTime">00:00</span>
+      <div class="player-meta">
+        <div class="player-title" id="playerTitle">选择一首歌</div>
+        <div class="player-artist" id="playerArtist">---</div>
+      </div>
+      <div class="player-controls">
+        <button class="player-btn" id="btnPrev" title="Previous">&lt;</button>
+        <button class="player-btn play" id="btnPlay" title="Play">&#9654;</button>
+        <button class="player-btn" id="btnNext" title="Next">&gt;</button>
+      </div>
+      <div class="player-progress">
+        <span id="timeCur">0:00</span>
+        <div class="player-progress-bar" id="progressBar">
+          <div class="player-progress-fill" id="progressFill"></div>
+        </div>
+        <span id="timeDur">0:00</span>
+      </div>
+    </div>
+    <div class="player-right">
+      <div class="player-list-header">
+        <span>PLAYLIST</span>
+        <span id="trackCount">0 tracks</span>
+      </div>
+      <div class="player-list" id="playerList"></div>
     </div>
   </div>
+  <audio id="audioPlayer" preload="none"></audio>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     CONTACT - TRANSMISSION
+     ═══════════════════════════════════════════ -->
+<section class="section" id="contact">
+  <div class="section-header reveal">
+    <div class="section-tag">OPEN CHANNEL</div>
+    <h2 class="section-title">SEND <span class="accent">TRANSMISSION</span></h2>
+    <p class="section-desc">// 如果你也是同类物种，欢迎建立连接（社恐请在凌晨3点后联系）</p>
+  </div>
+  <div class="contact-grid reveal">
+    <a class="contact-card" href="https://github.com/Hohokamk" target="_blank">
+      <span class="contact-icon">&#128187;</span>
+      <div class="contact-label">GITHUB</div>
+      <div class="contact-value">@Hohokamk</div>
+    </a>
+    <div class="contact-card">
+      <span class="contact-icon">&#128231;</span>
+      <div class="contact-label">EMAIL</div>
+      <div class="contact-value">hello@hohokam.dev</div>
+    </div>
+    <div class="contact-card">
+      <span class="contact-icon">&#127919;</span>
+      <div class="contact-label">LOCATION</div>
+      <div class="contact-value">地球 · 某个角落</div>
+    </div>
+    <div class="contact-card">
+      <span class="contact-icon">&#9201;</span>
+      <div class="contact-label">AVAILABILITY</div>
+      <div class="contact-value">随缘在线</div>
+    </div>
+  </div>
+</section>
+
+<!-- ═══════════════════════════════════════════
+     FOOTER
+     ═══════════════════════════════════════════ -->
+<footer class="footer">
+  <p class="easter-egg-text">/* 恭喜你读到这里。如果你还在看，说明你和我一样无聊。这很好。 */</p>
+  <p style="margin-top: 12px;">&copy; 2026 Hohokam // Built with caffeine & questionable decisions</p>
 </footer>
 
-<!-- ============================================================
-     JAVASCRIPT
-     ============================================================ -->
 <script>
-/* ==============================================================
-   馃摳 鐓х墖閰嶇疆 鈥?灏嗕綘鐨勭収鐗囨枃浠跺悕濉叆涓嬫柟鏁扮粍
-   照片文件放在 /photos/ 目录下，支持 jpg / png / webp
-   ============================================================== */
-const photoList = [
-  'photos/1755224348722.webp',
+/* ═══════════════════════════════════════════
+   DATA
+   ═══════════════════════════════════════════ */
+const PHOTOS = [  'photos/1755224348722.webp',
   'photos/1755224371362.webp',
   'photos/1755224385563.webp',
   'photos/1758235038025.webp',
@@ -664,447 +1197,495 @@ const photoList = [
   'photos/Singer_338642399.webp',
   'photos/Singer_895775726.webp',
   'photos/Singer_988084680.webp',
-  'photos/XHS_17144645151201040g2sg30r7b9dgmhg104a90i4ruou28ljgcd4o.webp'
+  'photos/XHS_17144645151201040g2sg30r7b9dgmhg104a90i4ruou28ljgcd4o.webp',
 ];
 
-/* ==============================================================
-   馃幍 闊充箰閰嶇疆 鈥?灏嗕綘鐨勯煶涔愪俊鎭～鍏ヤ笅鏂规暟缁?
-   音频文件放在 /music/ 目录下，建议使用 mp3 格式
-   title  : 姝屾洸鍚?
-   artist : 姝屾墜/鑹烘湳瀹?
-   src    : 闊抽鏂囦欢璺緞
-   cover  : 专辑封面图路径（复用 photos 里的照片或独立封面皆可）
-   ============================================================== */
-const musicList = [
-  { title: '红蔷薇白玫瑰', artist: 'G.E.M. 邓紫棋', src: 'music/G.E.M. 邓紫棋 - 红蔷薇白玫瑰.mp3', cover: 'photos/1755224348722.webp' },
-  { title: 'Katrina (Demo)', artist: '陶喆', src: 'music/Katrina_(Demo)-陶喆-56058630.mp3', cover: 'photos/1755224371362.webp' },
-  { title: 'Love Song', artist: '方大同', src: 'music/Love_Song-方大同-349233.mp3', cover: 'photos/1755224385563.webp' },
-  { title: 'One Day', artist: 'MatisYahu', src: 'music/One_Day-MatisYahu-150377795.mp3', cover: 'photos/1758235038025.webp' },
-  { title: '世界赠予我的', artist: '王菲', src: 'music/世界赠予我的-王菲-452792892.mp3', cover: 'photos/1762661020692.webp' },
-  { title: '起风了', artist: '买辣椒也用券', src: 'music/买辣椒也用券 - 起风了 (旧版).mp3', cover: 'photos/1767605618202.webp' },
-  { title: '晚风', artist: '伍佰', src: 'music/伍佰 - 晚风.mp3', cover: 'photos/1768449089793.webp' },
-  { title: '刚好遇见你', artist: '李玉刚', src: 'music/刚好遇见你-李玉刚-9950164.mp3', cover: 'photos/1774837120000.webp' },
-  { title: '七里香', artist: '周杰伦', src: 'music/周杰伦 - 七里香.mp3', cover: 'photos/1776270293478.webp' },
-  { title: '你听得到', artist: '周杰伦', src: 'music/周杰伦 - 你听得到.mp3', cover: 'photos/1778404545114.webp' },
-  { title: '借口', artist: '周杰伦', src: 'music/周杰伦 - 借口.mp3', cover: 'photos/1778807609961.webp' },
-  { title: '半岛铁盒', artist: '周杰伦', src: 'music/周杰伦 - 半岛铁盒.mp3', cover: 'photos/1779942789868.webp' },
-  { title: '发如雪', artist: '周杰伦', src: 'music/周杰伦 - 发如雪.mp3', cover: 'photos/1783259154458.webp' },
-  { title: '听妈妈的话', artist: '周杰伦', src: 'music/周杰伦 - 听妈妈的话.mp3', cover: 'photos/1783300046430_7222_2478.webp' },
-  { title: '我不配', artist: '周杰伦', src: 'music/周杰伦 - 我不配.mp3', cover: 'photos/1783350998584.webp' },
-  { title: '手写的从前', artist: '周杰伦', src: 'music/周杰伦 - 手写的从前.mp3', cover: 'photos/1783493122362.webp' },
-  { title: '晴天', artist: '周杰伦', src: 'music/周杰伦 - 晴天.mp3', cover: 'photos/1783569712702.webp' },
-  { title: '暗号', artist: '周杰伦', src: 'music/周杰伦 - 暗号.mp3', cover: 'photos/1783959974371.webp' },
-  { title: '最长的电影', artist: '周杰伦', src: 'music/周杰伦 - 最长的电影.mp3', cover: 'photos/1784187029514.webp' },
-  { title: '枫', artist: '周杰伦', src: 'music/周杰伦 - 枫.mp3', cover: 'photos/1784187042522.webp' },
-  { title: '爱在西元前', artist: '周杰伦', src: 'music/周杰伦 - 爱在西元前.mp3', cover: 'photos/1784221916379.webp' },
-  { title: '爷爷泡的茶', artist: '周杰伦', src: 'music/周杰伦 - 爷爷泡的茶.mp3', cover: 'photos/1784992313337.webp' },
-  { title: '稻香', artist: '周杰伦', src: 'music/周杰伦 - 稻香.mp3', cover: 'photos/957c350d8424e805b141f68020b137a0536fb9807c6e2bfd39d89854efad7802.webp' },
-  { title: '等你下课', artist: '周杰伦', src: 'music/周杰伦 - 等你下课(with 杨瑞代).mp3', cover: 'photos/AlbumCover_-12178440611782707676193.webp' },
-  { title: '简单爱', artist: '周杰伦', src: 'music/周杰伦 - 简单爱.mp3', cover: 'photos/AlbumCover_-12626607681783299991983.webp' },
-  { title: '花开忘忧', artist: '周深', src: 'music/周深 - 花开忘忧.mp3', cover: 'photos/Camera_1040g3k031hi5l52t3s5g5oamco50kb75h4tk7uo.webp' },
-  { title: '我怀念的', artist: '孙燕姿', src: 'music/孙燕姿 - 我怀念的.mp3', cover: 'photos/Camera_XHS_17522982688341040g008316rbmflv3q405piesbqhoki9rd836bo.webp' },
-  { title: '第一天', artist: '孙燕姿', src: 'music/孙燕姿 - 第一天.mp3', cover: 'photos/Camera_XHS_17522982746251040g008316rbmflv3q5g5piesbqhoki93oag1vg.webp' },
-  { title: '安和桥', artist: '宋冬野', src: 'music/安和桥-宋冬野-332430532.mp3', cover: 'photos/Camera_XHS_17522982767531040g008316rbmflv3q605piesbqhoki950hp37o.webp' },
-  { title: '小酒窝', artist: '林俊杰/蔡卓妍', src: 'music/小酒窝-《爱情睡醒了》电视剧插曲-林俊杰_蔡卓妍-27783249.mp3', cover: 'photos/Camera_XHS_17522985704261040g00831d40a52b0s405pa69o5j8v2reg4eoto.webp' },
-  { title: '心中的日月', artist: '王力宏', src: 'music/心中的日月-王力宏-102433.mp3', cover: 'photos/Camera_XHS_17622710599751040g2sg31dd5ilr10sd05p6b5aqiot3sjfrbj0o.webp' },
-  { title: '我们俩', artist: '郭顶', src: 'music/我们俩-郭顶-528817.mp3', cover: 'photos/Camera_XHS_17830858553011040g00831kfl01502u3g4a5afjbliv80hmjjvv0.webp' },
-  { title: '才二十三', artist: '方大同', src: 'music/才二十三-方大同-407348614.mp3', cover: 'photos/Image_1753143688051.webp' },
-  { title: '无缘', artist: '陶喆', src: 'music/无缘-陶喆-103133.mp3', cover: 'photos/Image_1753504657814.webp' },
-  { title: '暗恋', artist: '陶喆', src: 'music/暗恋-陶喆-551423.mp3', cover: 'photos/Image_1757593437134.webp' },
-  { title: '年少有为', artist: '李荣浩', src: 'music/李荣浩 - 年少有为.mp3', cover: 'photos/IMG20231021074135.webp' },
-  { title: '洋葱', artist: '杨宗纬', src: 'music/杨宗纬 - 洋葱.mp3', cover: 'photos/IMG20240605154512.webp' },
-  { title: '东西', artist: '林俊呈', src: 'music/林俊呈 - 东西.mp3', cover: 'photos/IMG20240730110411.webp' },
-  { title: '最后一页', artist: '江语晨', src: 'music/江语晨 - 最后一页.mp3', cover: 'photos/IMG20240915110950.webp' },
-  { title: '泪桥', artist: '伍佰', src: 'music/泪桥-伍佰___China_Blue-56102282.mp3', cover: 'photos/IMG_20250615_181610.webp' },
-  { title: '流沙', artist: '陶喆', src: 'music/流沙-陶喆-320411.mp3', cover: 'photos/IMG_20250615_182212.webp' },
-  { title: '夏天的风', artist: '温岚', src: 'music/温岚 - 夏天的风(1).mp3', cover: 'photos/IMG_20250615_182218.webp' },
-  { title: '花田错', artist: '王力宏', src: 'music/王力宏 - 花田错.mp3', cover: 'photos/IMG_20250615_183244.webp' },
-  { title: '瘦子 (Skinny Love)', artist: '丁世光', src: 'music/瘦子_(Skinny_Love)-丁世光-349822132.mp3', cover: 'photos/IMG_20250616_144824.webp' },
-  { title: '小宇', artist: '蓝心羽', src: 'music/蓝心羽 - 小宇.mp3', cover: 'photos/IMG_20250617_044425.webp' },
-  { title: '素颜', artist: '许嵩/何曼婷', src: 'music/许嵩、何曼婷 - 素颜.mp3', cover: 'photos/IMG_20250617_053855.webp' },
-  { title: '成都', artist: '赵雷', src: 'music/赵雷 - 成都.mp3', cover: 'photos/IMG_20250622_065543.webp' },
-  { title: '画', artist: '赵雷', src: 'music/赵雷 - 画.mp3', cover: 'photos/IMG_20250622_191743.webp' },
-  { title: '程艾影', artist: '赵雷', src: 'music/赵雷 - 程艾影.mp3', cover: 'photos/IMG_20250628_080526.webp' },
-  { title: '鼓楼', artist: '赵雷', src: 'music/赵雷 - 鼓楼.mp3', cover: 'photos/IMG_20250706_061802.webp' },
-  { title: '越来越不懂', artist: '蔡健雅', src: 'music/越来越不懂-蔡健雅-318660.mp3', cover: 'photos/IMG_20250706_063439.webp' },
-  { title: '这世界那么多人', artist: '莫文蔚', src: 'music/这世界那么多人-《我要我们在一起》电影主题曲-莫文蔚-176704915.mp3', cover: 'photos/IMG_20250706_080024.webp' },
-  { title: '岁月如歌', artist: '陈奕迅', src: 'music/陈奕迅 - 岁月如歌.mp3', cover: 'photos/IMG_20250713_172451.webp' },
-  { title: '历历万乡', artist: '陈粒', src: 'music/陈粒 - 历历万乡.mp3', cover: 'photos/IMG_20250713_172500.webp' },
-  { title: 'Susan 说', artist: '陶喆', src: 'music/陶喆 - Susan 说.mp3', cover: 'photos/IMG_20250717_115328.webp' },
-  { title: '雨天', artist: '孙燕姿', src: 'music/雨天-孙燕姿-15899822.mp3', cover: 'photos/IMG_20250717_180104.webp' },
-  { title: '雨爱', artist: '杨丞琳', src: 'music/雨爱-杨丞琳-1035026.mp3', cover: 'photos/IMG_20250719_185242.webp' },
-  { title: '青花', artist: '周传雄', src: 'music/青花-周传雄-320462.mp3', cover: 'photos/IMG_20250719_192344.webp' },
-  { title: '黄昏', artist: '周传雄', src: 'music/黄昏-周传雄-1044318.mp3', cover: 'photos/IMG_20250719_221631.webp' }
+const TRACKS = [    {title:'红蔷薇白玫瑰', artist:'G.E.M. 邓紫棋', src:'music/G.E.M. 邓紫棋 - 红蔷薇白玫瑰.mp3'},
+    {title:'Katrina', artist:'陶喆', src:'music/Katrina_(Demo)-陶喆-56058630.mp3'},
+    {title:'Love Song', artist:'方大同', src:'music/Love_Song-方大同-349233.mp3'},
+    {title:'One Day', artist:'MatisYahu', src:'music/One_Day-MatisYahu-150377795.mp3'},
+    {title:'世界赠予我的', artist:'王菲', src:'music/世界赠予我的-王菲-452792892.mp3'},
+    {title:'起风了', artist:'买辣椒也用券', src:'music/买辣椒也用券 - 起风了 (旧版).mp3'},
+    {title:'晚风', artist:'伍佰', src:'music/伍佰 - 晚风.mp3'},
+    {title:'刚好遇见你', artist:'李玉刚', src:'music/刚好遇见你-李玉刚-9950164.mp3'},
+    {title:'七里香', artist:'周杰伦', src:'music/周杰伦 - 七里香.mp3'},
+    {title:'你听得到', artist:'周杰伦', src:'music/周杰伦 - 你听得到.mp3'},
+    {title:'借口', artist:'周杰伦', src:'music/周杰伦 - 借口.mp3'},
+    {title:'半岛铁盒', artist:'周杰伦', src:'music/周杰伦 - 半岛铁盒.mp3'},
+    {title:'发如雪', artist:'周杰伦', src:'music/周杰伦 - 发如雪.mp3'},
+    {title:'听妈妈的话', artist:'周杰伦', src:'music/周杰伦 - 听妈妈的话.mp3'},
+    {title:'我不配', artist:'周杰伦', src:'music/周杰伦 - 我不配.mp3'},
+    {title:'手写的从前', artist:'周杰伦', src:'music/周杰伦 - 手写的从前.mp3'},
+    {title:'晴天', artist:'周杰伦', src:'music/周杰伦 - 晴天.mp3'},
+    {title:'暗号', artist:'周杰伦', src:'music/周杰伦 - 暗号.mp3'},
+    {title:'最长的电影', artist:'周杰伦', src:'music/周杰伦 - 最长的电影.mp3'},
+    {title:'枫', artist:'周杰伦', src:'music/周杰伦 - 枫.mp3'},
+    {title:'爱在西元前', artist:'周杰伦', src:'music/周杰伦 - 爱在西元前.mp3'},
+    {title:'爷爷泡的茶', artist:'周杰伦', src:'music/周杰伦 - 爷爷泡的茶.mp3'},
+    {title:'稻香', artist:'周杰伦', src:'music/周杰伦 - 稻香.mp3'},
+    {title:'等你下课', artist:'周杰伦', src:'music/周杰伦 - 等你下课(with 杨瑞代).mp3'},
+    {title:'简单爱', artist:'周杰伦', src:'music/周杰伦 - 简单爱.mp3'},
+    {title:'花开忘忧', artist:'周深', src:'music/周深 - 花开忘忧.mp3'},
+    {title:'我怀念的', artist:'孙燕姿', src:'music/孙燕姿 - 我怀念的.mp3'},
+    {title:'第一天', artist:'孙燕姿', src:'music/孙燕姿 - 第一天.mp3'},
+    {title:'安和桥', artist:'宋冬野', src:'music/安和桥-宋冬野-332430532.mp3'},
+    {title:'小酒窝', artist:'林俊杰/蔡卓妍', src:'music/小酒窝-《爱情睡醒了》电视剧插曲-林俊杰_蔡卓妍-27783249.mp3'},
+    {title:'心中的日月', artist:'王力宏', src:'music/心中的日月-王力宏-102433.mp3'},
+    {title:'我们俩', artist:'郭顶', src:'music/我们俩-郭顶-528817.mp3'},
+    {title:'才二十三', artist:'方大同', src:'music/才二十三-方大同-407348614.mp3'},
+    {title:'无缘', artist:'陶喆', src:'music/无缘-陶喆-103133.mp3'},
+    {title:'暗恋', artist:'陶喆', src:'music/暗恋-陶喆-551423.mp3'},
+    {title:'年少有为', artist:'李荣浩', src:'music/李荣浩 - 年少有为.mp3'},
+    {title:'洋葱', artist:'杨宗纬', src:'music/杨宗纬 - 洋葱.mp3'},
+    {title:'东西', artist:'林俊呈', src:'music/林俊呈 - 东西.mp3'},
+    {title:'最后一页', artist:'江语晨', src:'music/江语晨 - 最后一页.mp3'},
+    {title:'泪桥', artist:'伍佰', src:'music/泪桥-伍佰___China_Blue-56102282.mp3'},
+    {title:'流沙', artist:'陶喆', src:'music/流沙-陶喆-320411.mp3'},
+    {title:'夏天的风', artist:'温岚', src:'music/温岚 - 夏天的风(1).mp3'},
+    {title:'花田错', artist:'王力宏', src:'music/王力宏 - 花田错.mp3'},
+    {title:'瘦子', artist:'丁世光', src:'music/瘦子_(Skinny_Love)-丁世光-349822132.mp3'},
+    {title:'小宇', artist:'蓝心羽', src:'music/蓝心羽 - 小宇.mp3'},
+    {title:'素颜', artist:'许嵩/何曼婷', src:'music/许嵩、何曼婷 - 素颜.mp3'},
+    {title:'成都', artist:'赵雷', src:'music/赵雷 - 成都.mp3'},
+    {title:'画', artist:'赵雷', src:'music/赵雷 - 画.mp3'},
+    {title:'程艾影', artist:'赵雷', src:'music/赵雷 - 程艾影.mp3'},
+    {title:'鼓楼', artist:'赵雷', src:'music/赵雷 - 鼓楼.mp3'},
+    {title:'越来越不懂', artist:'蔡健雅', src:'music/越来越不懂-蔡健雅-318660.mp3'},
+    {title:'这世界那么多人', artist:'莫文蔚', src:'music/这世界那么多人-《我要我们在一起》电影主题曲-莫文蔚-176704915.mp3'},
+    {title:'岁月如歌', artist:'陈奕迅', src:'music/陈奕迅 - 岁月如歌.mp3'},
+    {title:'历历万乡', artist:'陈粒', src:'music/陈粒 - 历历万乡.mp3'},
+    {title:'Susan 说', artist:'陶喆', src:'music/陶喆 - Susan 说.mp3'},
+    {title:'雨天', artist:'孙燕姿', src:'music/雨天-孙燕姿-15899822.mp3'},
+    {title:'雨爱', artist:'杨丞琳', src:'music/雨爱-杨丞琳-1035026.mp3'},
+    {title:'青花', artist:'周传雄', src:'music/青花-周传雄-320462.mp3'},
+    {title:'黄昏', artist:'周传雄', src:'music/黄昏-周传雄-1044318.mp3'}
+
 ];
 
-/* ==============================================================
-   全局状�?
-   ============================================================== */
-let photoIndex = 0;              // 褰撳墠鐓х墖绱㈠紩
-let slideshowRunning = true;     // 幻灯片是否自动播�?
-let slideshowTimer = null;       // 幻灯片定时器 ID
-const SLIDESHOW_INTERVAL = 5000; // 自动切换间隔（毫秒）
+/* ═══════════════════════════════════════════
+   BOOT SEQUENCE
+   ═══════════════════════════════════════════ */
+const bootMessages = [
+  { text: 'BIOS v6.6.6 ... OK', cls: 'ok' },
+  { text: 'Loading kernel modules ...', cls: '' },
+  { text: '[OK] Mounted /dev/creativity', cls: 'ok' },
+  { text: '[OK] Started caffeine.service', cls: 'ok' },
+  { text: '[WARN] Bug count exceeds threshold', cls: 'warn' },
+  { text: '[OK] Initialized humor_engine v2.0', cls: 'ok' },
+  { text: '[FAIL] social_skills.service not found', cls: 'fail' },
+  { text: '[OK] Loading photo database ... 139 entries', cls: 'ok' },
+  { text: '[OK] Loading music library ... 59 tracks', cls: 'ok' },
+  { text: '[INFO] Deploying sarcasm protocol ...', cls: 'info' },
+  { text: '[OK] System ready. Welcome, traveler.', cls: 'ok' },
+];
 
-let musicIndex = 0;              // 褰撳墠闊充箰绱㈠紩
-let isPlaying = false;           // 音乐是否在播�?
-let volume = 0.7;                // 闊抽噺 (0鈥?锛?
-let repeatMode = 'all';          // 'all' | 'one'
-
-const audio = new Audio();
-
-/* ==============================================================
-   DOM 寮曠敤
-   ============================================================== */
-const $entryOverlay   = document.getElementById('entryOverlay');
-const $entryBtn       = document.getElementById('entryBtn');
-const $photoImg       = document.getElementById('photoImg');
-const $photoCounter   = document.getElementById('photoCounter');
-const $prevBtn        = document.getElementById('prevBtn');
-const $playPauseBtn   = document.getElementById('playPauseBtn');
-const $nextBtn        = document.getElementById('nextBtn');
-
-const $coverWrap      = document.getElementById('coverWrap');
-const $coverImg       = document.getElementById('coverImg');
-const $songTitle      = document.getElementById('songTitle');
-const $songArtist     = document.getElementById('songArtist');
-const $prevTrackBtn   = document.getElementById('prevTrackBtn');
-const $playPauseTrack = document.getElementById('playPauseTrackBtn');
-const $nextTrackBtn   = document.getElementById('nextTrackBtn');
-const $progressTrack  = document.getElementById('progressTrack');
-const $progressFill   = document.getElementById('progressFill');
-const $currentTime    = document.getElementById('currentTime');
-const $durationTime   = document.getElementById('durationTime');
-const $volumeTrack    = document.getElementById('volumeTrack');
-const $volumeFill     = document.getElementById('volumeFill');
-const $volumeIcon     = document.getElementById('volumeIcon');
-
-/* ==============================================================
-   宸ュ叿鍑芥暟
-   ============================================================== */
-function formatTime(seconds) {
-  if (isNaN(seconds) || seconds < 0) return '00:00';
-  const m = Math.floor(seconds / 60);
-  const s = Math.floor(seconds % 60);
-  return String(m).padStart(2, '0') + ':' + String(s).padStart(2, '0');
-}
-
-function clamp(val, min, max) {
-  return Math.max(min, Math.min(max, val));
-}
-
-/* ==============================================================
-   鐓х墖骞荤伅鐗囬€昏緫
-   ============================================================== */
-function updatePhoto() {
-  // 淡出 �?换图 �?淡入
-  $photoImg.classList.remove('active');
-  setTimeout(() => {
-    $photoImg.src = photoList[photoIndex];
-    $photoImg.classList.add('active');
-    $photoCounter.textContent =
-      String(photoIndex + 1).padStart(2, '0') + ' / ' +
-      String(photoList.length).padStart(2, '0');
-  }, 400); // 绛夊緟娣″嚭瀹屾垚
-}
-
-function nextPhoto() {
-  photoIndex = (photoIndex + 1) % photoList.length;
-  updatePhoto();
-}
-
-function prevPhoto() {
-  photoIndex = (photoIndex - 1 + photoList.length) % photoList.length;
-  updatePhoto();
-}
-
-function startSlideshow() {
-  stopSlideshow();
-  slideshowTimer = setInterval(nextPhoto, SLIDESHOW_INTERVAL);
-  slideshowRunning = true;
-  $playPauseBtn.textContent = '鈴?;
-}
-
-function stopSlideshow() {
-  if (slideshowTimer) {
-    clearInterval(slideshowTimer);
-    slideshowTimer = null;
+async function runBoot() {
+  const container = document.getElementById('bootLines');
+  const progress = document.getElementById('bootProgress');
+  
+  for (let i = 0; i < bootMessages.length; i++) {
+    const msg = bootMessages[i];
+    const line = document.createElement('div');
+    line.className = 'boot-line';
+    line.innerHTML = `<span class="${msg.cls}">${msg.text}</span>`;
+    container.appendChild(line);
+    
+    await sleep(150);
+    line.classList.add('visible');
+    progress.style.width = ((i + 1) / bootMessages.length * 100) + '%';
+    await sleep(200);
   }
-  slideshowRunning = false;
-  $playPauseBtn.textContent = '鈻?;
+  
+  await sleep(600);
+  document.getElementById('bootOverlay').classList.add('hidden');
 }
 
-function toggleSlideshow() {
-  if (slideshowRunning) {
-    stopSlideshow();
+function sleep(ms) { return new Promise(r => setTimeout(r, ms)); }
+
+/* ═══════════════════════════════════════════
+   CUSTOM CURSOR
+   ═══════════════════════════════════════════ */
+const cursorDot = document.getElementById('cursorDot');
+const cursorRing = document.getElementById('cursorRing');
+let mouseX = 0, mouseY = 0;
+let ringX = 0, ringY = 0;
+
+document.addEventListener('mousemove', e => {
+  mouseX = e.clientX;
+  mouseY = e.clientY;
+  cursorDot.style.left = mouseX - 4 + 'px';
+  cursorDot.style.top = mouseY - 4 + 'px';
+});
+
+function animateRing() {
+  ringX += (mouseX - ringX) * 0.15;
+  ringY += (mouseY - ringY) * 0.15;
+  cursorRing.style.left = ringX - 18 + 'px';
+  cursorRing.style.top = ringY - 18 + 'px';
+  requestAnimationFrame(animateRing);
+}
+animateRing();
+
+// Hover effect on interactive elements
+document.addEventListener('mouseover', e => {
+  if (e.target.closest('a, button, .gallery-item, .track-item, .contact-card, .shy-btn')) {
+    cursorRing.classList.add('hover');
+  }
+});
+document.addEventListener('mouseout', e => {
+  if (e.target.closest('a, button, .gallery-item, .track-item, .contact-card, .shy-btn')) {
+    cursorRing.classList.remove('hover');
+  }
+});
+
+/* ═══════════════════════════════════════════
+   PARTICLES
+   ═══════════════════════════════════════════ */
+const canvas = document.getElementById('particles');
+const ctx = canvas.getContext('2d');
+let particles = [];
+
+function resizeCanvas() {
+  canvas.width = window.innerWidth;
+  canvas.height = window.innerHeight;
+}
+resizeCanvas();
+window.addEventListener('resize', resizeCanvas);
+
+class Particle {
+  constructor() {
+    this.reset();
+  }
+  reset() {
+    this.x = Math.random() * canvas.width;
+    this.y = Math.random() * canvas.height;
+    this.size = Math.random() * 1.5 + 0.5;
+    this.speedX = (Math.random() - 0.5) * 0.3;
+    this.speedY = (Math.random() - 0.5) * 0.3;
+    this.opacity = Math.random() * 0.5 + 0.1;
+  }
+  update() {
+    this.x += this.speedX;
+    this.y += this.speedY;
+    if (this.x < 0 || this.x > canvas.width || this.y < 0 || this.y > canvas.height) {
+      this.reset();
+    }
+  }
+  draw() {
+    ctx.fillStyle = `rgba(0, 255, 136, ${this.opacity})`;
+    ctx.fillRect(this.x, this.y, this.size, this.size);
+  }
+}
+
+for (let i = 0; i < 80; i++) particles.push(new Particle());
+
+function animateParticles() {
+  ctx.clearRect(0, 0, canvas.width, canvas.height);
+  particles.forEach(p => { p.update(); p.draw(); });
+  requestAnimationFrame(animateParticles);
+}
+animateParticles();
+
+/* ═══════════════════════════════════════════
+   HERO TYPING EFFECT
+   ═══════════════════════════════════════════ */
+const typingTexts = [
+  'Digital Anomaly',
+  'Code Alchemist',
+  'Bug Creator Extraordinaire',
+  'Professional Overthinker',
+  'Coffee-to-Code Converter',
+];
+let typingIdx = 0, charIdx = 0, isDeleting = false;
+const typingEl = document.getElementById('heroTyping');
+
+function typeEffect() {
+  const current = typingTexts[typingIdx];
+  
+  if (isDeleting) {
+    typingEl.textContent = current.substring(0, charIdx - 1);
+    charIdx--;
   } else {
-    startSlideshow();
+    typingEl.textContent = current.substring(0, charIdx + 1);
+    charIdx++;
   }
-}
-
-/* ==============================================================
-   音乐播放器逻辑
-   ============================================================== */
-function loadTrack(index) {
-  musicIndex = ((index % musicList.length) + musicList.length) % musicList.length;
-  const track = musicList[musicIndex];
-
-  audio.src = track.src;
-  audio.volume = volume;
-
-  // 鏇存柊 UI
-  $songTitle.textContent = track.title;
-  $songArtist.textContent = track.artist;
-  $coverImg.src = track.cover;
-  $progressFill.style.width = '0%';
-  $currentTime.textContent = '00:00';
-  $durationTime.textContent = '00:00';
-
-  // 暂停旋转动画
-  $coverWrap.classList.remove('playing');
-
-  if (isPlaying) {
-    audio.play().catch(() => {});
+  
+  let delay = isDeleting ? 50 : 100;
+  
+  if (!isDeleting && charIdx === current.length) {
+    delay = 2000;
+    isDeleting = true;
+  } else if (isDeleting && charIdx === 0) {
+    isDeleting = false;
+    typingIdx = (typingIdx + 1) % typingTexts.length;
+    delay = 500;
   }
+  
+  setTimeout(typeEffect, delay);
 }
 
-function togglePlay() {
-  if (!audio.src) {
-    loadTrack(musicIndex);
-  }
 
-  if (isPlaying) {
-    audio.pause();
-    $coverWrap.classList.remove('playing');
-  } else {
-    audio.play().then(() => {
-      $coverWrap.classList.add('playing');
-    }).catch(() => {
-      // 浏览器拦截自动播�?�?不处�?
-    });
-  }
-  isPlaying = !isPlaying;
-  updatePlayPauseBtn();
+/* ═══════════════════════════════════════════
+   GALLERY
+   ═══════════════════════════════════════════ */
+const galleryGrid = document.getElementById('galleryGrid');
+let lightboxIdx = 0;
+
+function initGallery() {
+  PHOTOS.forEach((src, i) => {
+    const item = document.createElement('div');
+    item.className = 'gallery-item';
+    item.innerHTML = `<img src="${src}" alt="photo_${i}" loading="lazy">`;
+    item.addEventListener('click', () => openLightbox(i));
+    galleryGrid.appendChild(item);
+  });
+  document.getElementById('galleryCounter').textContent = `${PHOTOS.length} fragments captured in the void`;
 }
 
-function updatePlayPauseBtn() {
-  $playPauseTrack.textContent = isPlaying ? '鈴? : '鈻?;
+function openLightbox(idx) {
+  lightboxIdx = idx;
+  const lb = document.getElementById('lightbox');
+  document.getElementById('lightboxImg').src = PHOTOS[idx];
+  document.getElementById('lightboxCounter').textContent =
+    String(idx + 1).padStart(3, '0') + ' / ' + String(PHOTOS.length).padStart(3, '0');
+  lb.classList.add('active');
 }
 
-function nextTrack() {
-  musicIndex = (musicIndex + 1) % musicList.length;
-  loadTrack(musicIndex);
+function closeLightbox() {
+  document.getElementById('lightbox').classList.remove('active');
 }
 
-function prevTrack() {
-  // 如果播放超过 3 秒，重播当前曲目；否则切上一�?
-  if (audio.currentTime > 3) {
-    audio.currentTime = 0;
-    if (!isPlaying) togglePlay();
-  } else {
-    musicIndex = (musicIndex - 1 + musicList.length) % musicList.length;
-    loadTrack(musicIndex);
-  }
+function lightboxNav(dir) {
+  lightboxIdx = (lightboxIdx + dir + PHOTOS.length) % PHOTOS.length;
+  document.getElementById('lightboxImg').src = PHOTOS[lightboxIdx];
+  document.getElementById('lightboxCounter').textContent =
+    String(lightboxIdx + 1).padStart(3, '0') + ' / ' + String(PHOTOS.length).padStart(3, '0');
 }
 
-function setVolume(val) {
-  volume = clamp(val, 0, 1);
-  audio.volume = volume;
-  $volumeFill.style.width = (volume * 100) + '%';
+document.getElementById('lightboxClose').addEventListener('click', closeLightbox);
+document.getElementById('lightboxPrev').addEventListener('click', () => lightboxNav(-1));
+document.getElementById('lightboxNext').addEventListener('click', () => lightboxNav(1));
+document.getElementById('lightbox').addEventListener('click', e => {
+  if (e.target === e.currentTarget) closeLightbox();
+});
 
-  // 更新音量图标
-  if (volume === 0) {
-    $volumeIcon.textContent = '馃攪';
-  } else if (volume < 0.3) {
-    $volumeIcon.textContent = '馃攬';
-  } else if (volume < 0.7) {
-    $volumeIcon.textContent = '馃攭';
-  } else {
-    $volumeIcon.textContent = '馃攰';
-  }
-}
+/* ═══════════════════════════════════════════
+   MUSIC PLAYER
+   ═══════════════════════════════════════════ */
+const audio = document.getElementById('audioPlayer');
+const playerList = document.getElementById('playerList');
+const vinyl = document.getElementById('playerVinyl');
+const vinylCover = document.getElementById('vinylCover');
+let currentTrack = 0;
+let isPlaying = false;
 
-function toggleMute() {
-  if (audio.volume > 0) {
-    setVolume(0);
-  } else {
-    setVolume(volume > 0 ? volume : 0.7);
-  }
-}
-
-/* ==============================================================
-   杩涘害鏉′氦浜?
-   ============================================================== */
-function seekProgress(e) {
-  const rect = $progressTrack.getBoundingClientRect();
-  const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-  if (audio.duration && isFinite(audio.duration)) {
-    audio.currentTime = ratio * audio.duration;
-  }
-}
-
-function seekVolume(e) {
-  const rect = $volumeTrack.getBoundingClientRect();
-  const ratio = clamp((e.clientX - rect.left) / rect.width, 0, 1);
-  setVolume(ratio);
-}
-
-/* ==============================================================
-   浜嬩欢鐩戝惉
-   ============================================================== */
-
-// --- 鍏ュ彛閬僵 ---
-$entryBtn.addEventListener('click', () => {
-  $entryOverlay.classList.add('hidden');
-  // 尝试播放音乐（现代浏览器可能拦截，用户再手动点播放器即可�?
+function initPlayer() {
+  document.getElementById('trackCount').textContent = TRACKS.length + ' tracks';
+  
+  TRACKS.forEach((t, i) => {
+    const item = document.createElement('div');
+    item.className = 'track-item' + (i === 0 ? ' active' : '');
+    item.innerHTML = `
+      <span class="track-num">${String(i + 1).padStart(2, '0')}</span>
+      <div class="track-info">
+        <div class="track-title">${t.title}</div>
+        <div class="track-artist">${t.artist}</div>
+      </div>`;
+    item.addEventListener('click', () => { loadTrack(i); play(); });
+    playerList.appendChild(item);
+  });
+  
   loadTrack(0);
+}
+
+function loadTrack(idx) {
+  currentTrack = idx;
+  const t = TRACKS[idx];
+  audio.src = t.src;
+  document.getElementById('playerTitle').textContent = t.title;
+  document.getElementById('playerArtist').textContent = t.artist;
+  
+  // Update active state
+  document.querySelectorAll('.track-item').forEach((el, i) => {
+    el.classList.toggle('active', i === idx);
+  });
+  
+  // Scroll into view
+  const activeItem = playerList.querySelector('.track-item.active');
+  if (activeItem) activeItem.scrollIntoView({ behavior: 'smooth', block: 'nearest' });
+}
+
+function play() {
   audio.play().then(() => {
     isPlaying = true;
-    $coverWrap.classList.add('playing');
-    updatePlayPauseBtn();
-  }).catch(() => {
-    // 自动播放被拦�?�?用户需要手动点击播�?
-    isPlaying = false;
-    updatePlayPauseBtn();
+    vinyl.classList.add('spinning');
+    document.getElementById('btnPlay').innerHTML = '&#10074;&#10074;';
+  }).catch(() => {});
+}
+
+function pause() {
+  audio.pause();
+  isPlaying = false;
+  vinyl.classList.remove('spinning');
+  document.getElementById('btnPlay').innerHTML = '&#9654;';
+}
+
+function togglePlay() { isPlaying ? pause() : play(); }
+function prevTrack() { loadTrack((currentTrack - 1 + TRACKS.length) % TRACKS.length); if (isPlaying) play(); }
+function nextTrack() { loadTrack((currentTrack + 1) % TRACKS.length); if (isPlaying) play(); }
+
+document.getElementById('btnPlay').addEventListener('click', togglePlay);
+document.getElementById('btnPrev').addEventListener('click', prevTrack);
+document.getElementById('btnNext').addEventListener('click', nextTrack);
+
+audio.addEventListener('timeupdate', () => {
+  if (!audio.duration) return;
+  document.getElementById('timeCur').textContent = fmtTime(audio.currentTime);
+  document.getElementById('timeDur').textContent = fmtTime(audio.duration);
+  document.getElementById('progressFill').style.width = (audio.currentTime / audio.duration * 100) + '%';
+});
+
+audio.addEventListener('ended', nextTrack);
+
+// Progress bar seek
+document.getElementById('progressBar').addEventListener('click', e => {
+  if (!audio.duration) return;
+  const rect = e.currentTarget.getBoundingClientRect();
+  const pct = (e.clientX - rect.left) / rect.width;
+  audio.currentTime = pct * audio.duration;
+});
+
+function fmtTime(s) {
+  const m = Math.floor(s / 60);
+  const sec = Math.floor(s % 60);
+  return m + ':' + String(sec).padStart(2, '0');
+}
+
+
+/* ═══════════════════════════════════════════
+   SCROLL REVEAL
+   ═══════════════════════════════════════════ */
+function initScrollReveal() {
+  const observer = new IntersectionObserver((entries) => {
+    entries.forEach(entry => {
+      if (entry.isIntersecting) {
+        entry.target.classList.add('visible');
+        // Animate stat bars
+        entry.target.querySelectorAll('.stat-bar-fill').forEach(bar => {
+          bar.style.width = bar.dataset.width + '%';
+        });
+      }
+    });
+  }, { threshold: 0.1 });
+  
+  document.querySelectorAll('.reveal').forEach(el => observer.observe(el));
+}
+
+/* ═══════════════════════════════════════════
+   EASTER EGGS
+   ═══════════════════════════════════════════ */
+
+// Console Easter Egg
+console.log('%c 🎮 KONAMI CODE DETECTED ', 'background: #00ff88; color: #000; font-size: 20px; font-weight: bold; padding: 10px;');
+console.log('%c ↑↑↓↓←→←→BA ', 'color: #00ff88; font-size: 16px; font-family: monospace;');
+console.log('%c Try it. I dare you. ', 'color: #a855f7; font-size: 14px; font-style: italic;');
+console.log('%c\n╔══════════════════════════════════════╗\n║  Welcome to the matrix, hacker.    ║\n║  You found the secret console.     ║\n║  Now go touch some grass.          ║\n╚══════════════════════════════════════╝\n', 'color: #00d4ff; font-family: monospace;');
+
+// Konami Code → Disco Mode
+const konamiCode = ['ArrowUp', 'ArrowUp', 'ArrowDown', 'ArrowDown', 'ArrowLeft', 'ArrowRight', 'ArrowLeft', 'ArrowRight', 'b', 'a'];
+let konamiIdx = 0;
+let discoMode = false;
+
+document.addEventListener('keydown', e => {
+  const expected = konamiCode[konamiIdx];
+  if (e.key === expected || e.key.toLowerCase() === expected) {
+    konamiIdx++;
+    if (konamiIdx === konamiCode.length) {
+      toggleDisco();
+      konamiIdx = 0;
+    }
+  } else {
+    konamiIdx = 0;
+  }
+});
+
+function toggleDisco() {
+  discoMode = !discoMode;
+  document.body.classList.toggle('disco-mode', discoMode);
+  document.getElementById('discoOverlay').classList.toggle('active', discoMode);
+  
+  if (discoMode) {
+    console.log('%c 🕺 DISCO MODE ACTIVATED 🕺 ', 'background: #ff006e; color: #fff; font-size: 18px; font-weight: bold; padding: 8px;');
+  }
+}
+
+// Shy Buttons - run away on hover
+document.querySelectorAll('.shy-btn').forEach(btn => {
+  btn.addEventListener('mouseover', () => {
+    const x = (Math.random() - 0.5) * 200;
+    const y = (Math.random() - 0.5) * 100;
+    btn.style.transform = `translate(${x}px, ${y}px)`;
+    btn.textContent = '别碰我！';
+    setTimeout(() => {
+      btn.style.transform = '';
+      btn.textContent = '点我试试';
+    }, 1000);
   });
 });
 
-// --- 照片控制 ---
-$prevBtn.addEventListener('click', prevPhoto);
-$nextBtn.addEventListener('click', nextPhoto);
-$playPauseBtn.addEventListener('click', toggleSlideshow);
-
-// --- 键盘快捷�?---
-document.addEventListener('keydown', (e) => {
-  if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
-  switch (e.key) {
-    case 'ArrowLeft':  prevPhoto(); break;
-    case 'ArrowRight': nextPhoto(); break;
-    case ' ':          e.preventDefault(); toggleSlideshow(); break;
-    default: break;
+// Secret message on triple-click footer
+document.querySelector('.footer').addEventListener('click', function(e) {
+  if (e.detail === 3) {
+    alert('🎉 恭喜你发现了隐藏彩蛋！\n\n你是第 ' + Math.floor(Math.random() * 100) + ' 个发现这个秘密的人。\n\n（其实每次都是随机的，别当真）');
   }
 });
 
-// --- 音乐播放器事�?---
-$playPauseTrack.addEventListener('click', togglePlay);
-$prevTrackBtn.addEventListener('click', prevTrack);
-$nextTrackBtn.addEventListener('click', nextTrack);
-
-// 闊抽浜嬩欢
-audio.addEventListener('loadedmetadata', () => {
-  $durationTime.textContent = formatTime(audio.duration);
-});
-audio.addEventListener('timeupdate', () => {
-  $currentTime.textContent = formatTime(audio.currentTime);
-  if (audio.duration && isFinite(audio.duration)) {
-    $progressFill.style.width = (audio.currentTime / audio.duration * 100) + '%';
+// Keyboard shortcut: Press 'H' for help
+document.addEventListener('keydown', e => {
+  if (e.key === 'h' && !e.ctrlKey && !e.metaKey && !e.altKey) {
+    const target = e.target;
+    if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+    console.log('%c 🆘 HELP MENU ', 'background: #a855f7; color: #fff; font-size: 16px; padding: 6px;');
+    console.log('%c ↑↑↓↓←→←→BA = Disco Mode\nH = This help\nTriple-click footer = Secret\nInspect element = More secrets', 'color: #e8e6e3; font-family: monospace;');
   }
 });
-audio.addEventListener('ended', () => {
-  if (repeatMode === 'one') {
-    audio.currentTime = 0;
-    audio.play().catch(() => {});
-  } else {
-    nextTrack();
-  }
-});
-audio.addEventListener('play', () => {
-  isPlaying = true;
-  $coverWrap.classList.add('playing');
-  updatePlayPauseBtn();
-});
-audio.addEventListener('pause', () => {
-  isPlaying = false;
-  $coverWrap.classList.remove('playing');
-  updatePlayPauseBtn();
-});
 
-// 杩涘害鏉℃嫋鎷?
-let draggingProgress = false;
-$progressTrack.addEventListener('mousedown', (e) => {
-  draggingProgress = true;
-  seekProgress(e);
-});
-document.addEventListener('mousemove', (e) => {
-  if (draggingProgress) seekProgress(e);
-});
-document.addEventListener('mouseup', () => { draggingProgress = false; });
-$progressTrack.addEventListener('click', seekProgress);
-
-// 移动端触摸进度条
-$progressTrack.addEventListener('touchstart', (e) => {
-  draggingProgress = true;
-  seekProgress(e.touches[0]);
-});
-document.addEventListener('touchmove', (e) => {
-  if (draggingProgress) seekProgress(e.touches[0]);
-});
-document.addEventListener('touchend', () => { draggingProgress = false; });
-
-// 闊抽噺鎷栨嫿
-let draggingVolume = false;
-$volumeTrack.addEventListener('mousedown', (e) => {
-  draggingVolume = true;
-  seekVolume(e);
-});
-document.addEventListener('mousemove', (e) => {
-  if (draggingVolume) seekVolume(e);
-});
-document.addEventListener('mouseup', () => { draggingVolume = false; });
-$volumeTrack.addEventListener('click', seekVolume);
-
-// 移动端触摸音�?
-$volumeTrack.addEventListener('touchstart', (e) => {
-  draggingVolume = true;
-  seekVolume(e.touches[0]);
-});
-document.addEventListener('touchmove', (e) => {
-  if (draggingVolume) seekVolume(e.touches[0]);
-});
-document.addEventListener('touchend', () => { draggingVolume = false; });
-
-// 音量图标点击静音
-$volumeIcon.addEventListener('click', toggleMute);
-
-// 鍙屽嚮灏侀潰鍒囨崲寰幆妯″紡
-$coverWrap.addEventListener('dblclick', () => {
-  repeatMode = repeatMode === 'all' ? 'one' : 'all';
-  // 短暂视觉反馈
-  $coverWrap.style.boxShadow = repeatMode === 'one'
-    ? '0 0 16px rgba(196,169,125,0.5)'
-    : 'none';
-  setTimeout(() => { $coverWrap.style.boxShadow = 'none'; }, 600);
-});
-
-/* ==============================================================
-   鍒濆鍖?
-   ============================================================== */
-function init() {
-  if (photoList.length > 0) {
-    // 随机起始照片，增加新鲜感
-    photoIndex = Math.floor(Math.random() * photoList.length);
-    $photoImg.src = photoList[photoIndex];
-    $photoImg.classList.add('active');
-    $photoCounter.textContent =
-      String(photoIndex + 1).padStart(2, '0') + ' / ' +
-      String(photoList.length).padStart(2, '0');
-    startSlideshow();
-  }
-
-  // 棰勮闊抽噺
-  setVolume(volume);
-
-  // 预设第一首歌曲信息（不自动加载音频文件，等用户进入后再加载）
-  if (musicList.length > 0) {
-    $songTitle.textContent = musicList[0].title;
-    $songArtist.textContent = musicList[0].artist;
-    $coverImg.src = musicList[0].cover;
-  }
+/* ═══════════════════════════════════════════
+   INIT
+   ═══════════════════════════════════════════ */
+async function init() {
+  await runBoot();
+  initGallery();
+  initPlayer();
+  initScrollReveal();
+  typeEffect();
 }
 
+// Start everything
 init();
-</script>
 
+// Keyboard navigation for lightbox
+document.addEventListener('keydown', e => {
+  const lb = document.getElementById('lightbox');
+  if (!lb.classList.contains('active')) return;
+  
+  if (e.key === 'Escape') closeLightbox();
+  if (e.key === 'ArrowLeft') lightboxNav(-1);
+  if (e.key === 'ArrowRight') lightboxNav(1);
+});
+
+// Keyboard for music player
+document.addEventListener('keydown', e => {
+  const target = e.target;
+  if (target.tagName === 'INPUT' || target.tagName === 'TEXTAREA') return;
+  
+  if (e.key === ' ' && !e.ctrlKey) {
+    e.preventDefault();
+    togglePlay();
+  }
+  if (e.key === 'ArrowLeft' && e.ctrlKey) prevTrack();
+  if (e.key === 'ArrowRight' && e.ctrlKey) nextTrack();
+});
+</script>
 </body>
 </html>
-
-
