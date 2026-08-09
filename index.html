@@ -1,9 +1,9 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="zh-CN">
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Memory Lane · 回忆长廊</title>
+<title>Memory Lane 路 鍥炲繂闀垮粖</title>
 <style>
 /* ============================================================
    CSS RESET & BASE
@@ -19,7 +19,7 @@
   --bg-card: rgba(30, 30, 30, 0.75);
   --text: #e0dcd5;
   --text-dim: #9a9690;
-  --accent: #c4a97d;         /* 温润金色 — 回忆感 */
+  --accent: #c4a97d;         /* 娓╂鼎閲戣壊 鈥?鍥炲繂鎰?*/
   --accent-soft: rgba(196, 169, 125, 0.12);
   --glass-bg: rgba(20, 20, 20, 0.72);
   --glass-border: rgba(255, 255, 255, 0.06);
@@ -47,7 +47,7 @@ body {
 }
 
 /* ============================================================
-   ENTRY OVERLAY — 仪式感入口遮罩
+   ENTRY OVERLAY 鈥?浠紡鎰熷叆鍙ｉ伄缃?
    ============================================================ */
 .entry-overlay {
   position: fixed;
@@ -119,7 +119,7 @@ body {
 }
 
 /* ============================================================
-   MAIN CONTENT — 幻灯片区
+   MAIN CONTENT 鈥?骞荤伅鐗囧尯
    ============================================================ */
 .main-content {
   flex: 1;
@@ -128,17 +128,17 @@ body {
   flex-direction: column;
   align-items: center;
   justify-content: center;
-  padding: 40px 20px 160px; /* 底部留出播放器空间 */
+  padding: 40px 20px 160px; /* 搴曢儴鐣欏嚭鎾斁鍣ㄧ┖闂?*/
   overflow-y: auto;
   -webkit-overflow-scrolling: touch;
 }
 
-/* 拍立得/胶片卡片 */
+/* 鎷嶇珛寰?鑳剁墖鍗＄墖 */
 .photo-frame {
   position: relative;
   background: #1c1c1c;
   border-radius: 6px;
-  padding: 14px 14px 50px 14px;  /* 底部留白模拟拍立得 */
+  padding: 14px 14px 50px 14px;  /* 搴曢儴鐣欑櫧妯℃嫙鎷嶇珛寰?*/
   box-shadow: var(--shadow-card), inset 0 0 0 1px rgba(255,255,255,0.04);
   max-width: min(520px, 88vw);
   width: 100%;
@@ -155,7 +155,7 @@ body {
   transition: opacity 0.5s ease;
 }
 
-/* 计数 */
+/* 璁℃暟 */
 .photo-counter {
   position: absolute;
   bottom: 12px;
@@ -168,7 +168,7 @@ body {
   font-family: "SF Mono", "Cascadia Code", "Consolas", monospace;
 }
 
-/* 控制栏 */
+/* 鎺у埗鏍?*/
 .photo-controls {
   display: flex;
   align-items: center;
@@ -206,7 +206,7 @@ body {
   font-size: 20px;
 }
 
-/* 淡入淡出过渡 */
+/* 娣″叆娣″嚭杩囨浮 */
 .photo-img {
   opacity: 0;
   transition: opacity 0.7s ease;
@@ -216,7 +216,7 @@ body {
 }
 
 /* ============================================================
-   BOTTOM MUSIC PLAYER — 毛玻璃播放器
+   BOTTOM MUSIC PLAYER 鈥?姣涚幓鐠冩挱鏀惧櫒
    ============================================================ */
 .music-player {
   position: fixed;
@@ -238,7 +238,7 @@ body {
   box-shadow: 0 -4px 32px rgba(0, 0, 0, 0.5);
 }
 
-/* 封面 */
+/* 灏侀潰 */
 .player-cover-wrap {
   width: 52px;
   height: 52px;
@@ -262,7 +262,7 @@ body {
   to   { transform: rotate(360deg); }
 }
 
-/* 信息区 */
+/* 淇℃伅鍖?*/
 .player-info {
   flex: 1;
   min-width: 0;
@@ -287,7 +287,7 @@ body {
   text-overflow: ellipsis;
 }
 
-/* 播放控制 */
+/* 鎾斁鎺у埗 */
 .player-btns {
   display: flex;
   align-items: center;
@@ -318,7 +318,7 @@ body {
   font-size: 18px;
 }
 
-/* 进度条 */
+/* 杩涘害鏉?*/
 .progress-area {
   display: flex;
   align-items: center;
@@ -355,7 +355,7 @@ body {
   text-align: right;
 }
 
-/* 音量 */
+/* 闊抽噺 */
 .volume-area {
   display: flex;
   align-items: center;
@@ -384,7 +384,7 @@ body {
   pointer-events: none;
 }
 
-/* 播放器行布局 */
+/* 鎾斁鍣ㄨ甯冨眬 */
 .player-top-row {
   display: flex;
   align-items: center;
@@ -393,11 +393,11 @@ body {
 }
 .player-bottom-row {
   width: 100%;
-  padding-left: 68px; /* 对齐封面宽度 */
+  padding-left: 68px; /* 瀵归綈灏侀潰瀹藉害 */
 }
 
 /* ============================================================
-   RESPONSIVE — 移动端适配
+   RESPONSIVE 鈥?绉诲姩绔€傞厤
    ============================================================ */
 @media (max-width: 640px) {
   .music-player {
@@ -447,22 +447,22 @@ body {
 <body>
 
 <!-- ============================================================
-     ENTRY OVERLAY — 仪式感入口
+     ENTRY OVERLAY 鈥?浠紡鎰熷叆鍙?
      ============================================================ -->
 <div class="entry-overlay" id="entryOverlay">
   <div class="entry-icon">
-    <!-- 怀表 / 记忆图标 -->
+    <!-- 鎬€琛?/ 璁板繂鍥炬爣 -->
     <svg viewBox="0 0 24 24">
       <circle cx="12" cy="12" r="10"/>
       <polyline points="12 6 12 12 16 14"/>
     </svg>
   </div>
-  <button class="entry-btn" id="entryBtn">开 启 记 忆</button>
+  <button class="entry-btn" id="entryBtn">寮€ 鍚?璁?蹇?/button>
   <span class="entry-hint">ENTER</span>
 </div>
 
 <!-- ============================================================
-     MAIN CONTENT — 幻灯片区
+     MAIN CONTENT 鈥?骞荤伅鐗囧尯
      ============================================================ -->
 <main class="main-content" id="mainContent">
   <div class="photo-frame">
@@ -471,9 +471,9 @@ body {
   </div>
 
   <div class="photo-controls">
-    <button class="ctrl-btn" id="prevBtn" aria-label="上一张">◀</button>
-    <button class="ctrl-btn play-btn" id="playPauseBtn" aria-label="暂停/播放">⏸</button>
-    <button class="ctrl-btn" id="nextBtn" aria-label="下一张">▶</button>
+    <button class="ctrl-btn" id="prevBtn" aria-label="涓婁竴寮?>鈼€</button>
+    <button class="ctrl-btn play-btn" id="playPauseBtn" aria-label="鏆傚仠/鎾斁">鈴?/button>
+    <button class="ctrl-btn" id="nextBtn" aria-label="涓嬩竴寮?>鈻?/button>
   </div>
 </main>
 
@@ -482,30 +482,30 @@ body {
      ============================================================ -->
 <footer class="music-player" id="musicPlayer">
   <div class="player-top-row">
-    <!-- 封面 -->
+    <!-- 灏侀潰 -->
     <div class="player-cover-wrap" id="coverWrap">
       <img id="coverImg" src="" alt="cover" />
     </div>
-    <!-- 信息 -->
+    <!-- 淇℃伅 -->
     <div class="player-info">
-      <span class="player-title" id="songTitle">—</span>
-      <span class="player-artist" id="songArtist">—</span>
+      <span class="player-title" id="songTitle">鈥?/span>
+      <span class="player-artist" id="songArtist">鈥?/span>
     </div>
-    <!-- 播放按钮 -->
+    <!-- 鎾斁鎸夐挳 -->
     <div class="player-btns">
-      <button class="player-btn" id="prevTrackBtn" aria-label="上一曲">⏮</button>
-      <button class="player-btn play-pause" id="playPauseTrackBtn" aria-label="播放/暂停">▶</button>
-      <button class="player-btn" id="nextTrackBtn" aria-label="下一曲">⏭</button>
+      <button class="player-btn" id="prevTrackBtn" aria-label="涓婁竴鏇?>鈴?/button>
+      <button class="player-btn play-pause" id="playPauseTrackBtn" aria-label="鎾斁/鏆傚仠">鈻?/button>
+      <button class="player-btn" id="nextTrackBtn" aria-label="涓嬩竴鏇?>鈴?/button>
     </div>
-    <!-- 音量 -->
+    <!-- 闊抽噺 -->
     <div class="volume-area">
-      <span class="volume-icon" id="volumeIcon">🔊</span>
+      <span class="volume-icon" id="volumeIcon">馃攰</span>
       <div class="volume-track" id="volumeTrack">
         <div class="volume-fill" id="volumeFill" style="width:70%"></div>
       </div>
     </div>
   </div>
-  <!-- 进度条行 -->
+  <!-- 杩涘害鏉¤ -->
   <div class="player-bottom-row">
     <div class="progress-area">
       <span class="progress-time" id="currentTime">00:00</span>
@@ -522,48 +522,182 @@ body {
      ============================================================ -->
 <script>
 /* ==============================================================
-   📸 照片配置 — 将你的照片文件名填入下方数组
-   照片文件放在 /photos/ 目录下，支持 jpg / png / webp
+   馃摳 鐓х墖閰嶇疆 鈥?灏嗕綘鐨勭収鐗囨枃浠跺悕濉叆涓嬫柟鏁扮粍
+   鐓х墖鏂囦欢鏀惧湪 /photos/ 鐩綍涓嬶紝鏀寔 jpg / png / webp
    ============================================================== */
 const photoList = [
-  'photos/photo1.jpg',
-  'photos/photo2.jpg',
-  'photos/photo3.jpg',
-  'photos/photo4.jpg',
-  'photos/photo5.jpg',
+  'photos/1755224348722.webp',
+  'photos/1755224371362.webp',
+  'photos/1755224385563.webp',
+  'photos/1758235038025.webp',
+  'photos/1762661020692.webp',
+  'photos/1767605618202.webp',
+  'photos/1768449089793.webp',
+  'photos/1774837120000.webp',
+  'photos/1776270293478.webp',
+  'photos/1778404545114.webp',
+  'photos/1778807609961.webp',
+  'photos/1779942789868.webp',
+  'photos/1783259154458.webp',
+  'photos/1783300046430_7222_2478.webp',
+  'photos/1783350998584.webp',
+  'photos/1783493122362.webp',
+  'photos/1783569712702.webp',
+  'photos/1783959974371.webp',
+  'photos/1784187029514.webp',
+  'photos/1784187042522.webp',
+  'photos/1784221916379.webp',
+  'photos/1784992313337.webp',
+  'photos/957c350d8424e805b141f68020b137a0536fb9807c6e2bfd39d89854efad7802.webp',
+  'photos/AlbumCover_-12178440611782707676193.webp',
+  'photos/AlbumCover_-12626607681783299991983.webp',
+  'photos/Camera_1040g3k031hi5l52t3s5g5oamco50kb75h4tk7uo.webp',
+  'photos/Camera_XHS_17522982688341040g008316rbmflv3q405piesbqhoki9rd836bo.webp',
+  'photos/Camera_XHS_17522982746251040g008316rbmflv3q5g5piesbqhoki93oag1vg.webp',
+  'photos/Camera_XHS_17522982767531040g008316rbmflv3q605piesbqhoki950hp37o.webp',
+  'photos/Camera_XHS_17522985704261040g00831d40a52b0s405pa69o5j8v2reg4eoto.webp',
+  'photos/Camera_XHS_17622710599751040g2sg31dd5ilr10sd05p6b5aqiot3sjfrbj0o.webp',
+  'photos/Camera_XHS_17830858553011040g00831kfl01502u3g4a5afjbliv80hmjjvv0.webp',
+  'photos/Image_1753143688051.webp',
+  'photos/Image_1753504657814.webp',
+  'photos/Image_1757593437134.webp',
+  'photos/IMG20231021074135.webp',
+  'photos/IMG20240605154512.webp',
+  'photos/IMG20240730110411.webp',
+  'photos/IMG20240915110950.webp',
+  'photos/IMG_20250615_181610.webp',
+  'photos/IMG_20250615_182212.webp',
+  'photos/IMG_20250615_182218.webp',
+  'photos/IMG_20250615_183244.webp',
+  'photos/IMG_20250616_144824.webp',
+  'photos/IMG_20250617_044425.webp',
+  'photos/IMG_20250617_053855.webp',
+  'photos/IMG_20250622_065543.webp',
+  'photos/IMG_20250622_191743.webp',
+  'photos/IMG_20250628_080526.webp',
+  'photos/IMG_20250706_061802.webp',
+  'photos/IMG_20250706_063439.webp',
+  'photos/IMG_20250706_080024.webp',
+  'photos/IMG_20250713_172451.webp',
+  'photos/IMG_20250713_172500.webp',
+  'photos/IMG_20250717_115328.webp',
+  'photos/IMG_20250717_180104.webp',
+  'photos/IMG_20250719_185242.webp',
+  'photos/IMG_20250719_192344.webp',
+  'photos/IMG_20250719_221631.webp',
+  'photos/IMG_20250719_221847.webp',
+  'photos/IMG_20250724_122844.webp',
+  'photos/IMG_20250726_153444.webp',
+  'photos/IMG_20250728_114824.webp',
+  'photos/IMG_20250731_193034.webp',
+  'photos/IMG_20250731_193710.webp',
+  'photos/IMG_20250731_204040.webp',
+  'photos/IMG_20250731_204221.webp',
+  'photos/IMG_20250804_064153.webp',
+  'photos/IMG_20250804_123000.webp',
+  'photos/IMG_20250805_114155.webp',
+  'photos/IMG_20250812_101726.webp',
+  'photos/IMG_20250816_202519.webp',
+  'photos/IMG_20250819_113927.webp',
+  'photos/IMG_20250819_122533.webp',
+  'photos/IMG_20250821_155029.webp',
+  'photos/IMG_20250821_160750.webp',
+  'photos/IMG_20250823_163750.webp',
+  'photos/IMG_20250823_175143.webp',
+  'photos/IMG_20250823_175201.webp',
+  'photos/IMG_20250823_190235.webp',
+  'photos/IMG_20250824_185008.webp',
+  'photos/IMG_20250824_193014.webp',
+  'photos/IMG_20250828_064837.webp',
+  'photos/IMG_20250912_110415.webp',
+  'photos/IMG_20250916_175758.webp',
+  'photos/IMG_20250924_095017.webp',
+  'photos/IMG_20250926_180540.webp',
+  'photos/IMG_20251002_091319.webp',
+  'photos/IMG_20251002_091327.webp',
+  'photos/IMG_20251002_091429.webp',
+  'photos/IMG_20251002_091435.webp',
+  'photos/IMG_20251002_091444.webp',
+  'photos/IMG_20251006_155101.webp',
+  'photos/IMG_20251006_155225.webp',
+  'photos/IMG_20251006_155229.webp',
+  'photos/IMG_20251006_155355.webp',
+  'photos/IMG_20251026_012059.webp',
+  'photos/IMG_20251216_235152.webp',
+  'photos/IMG_20260122_200938.webp',
+  'photos/IMG_20260210_140734.webp',
+  'photos/IMG_20260216_214731.webp',
+  'photos/IMG_20260305_103738.webp',
+  'photos/IMG_20260411_185355.webp',
+  'photos/IMG_20260503_181926.webp',
+  'photos/IMG_20260626_001531_edit_63158.webp',
+  'photos/IMG_20260704_181110.webp',
+  'photos/IMG_20260704_210226.webp',
+  'photos/IMG_20260719_015849.webp',
+  'photos/mmexport1752926908261.webp',
+  'photos/mmexport1753179918838.webp',
+  'photos/mmexport1753450178251.webp',
+  'photos/mmexport1754400546259.webp',
+  'photos/mmexport1754827763041.webp',
+  'photos/mmexport1763093102141.webp',
+  'photos/mmexport1763455490432.webp',
+  'photos/mmexport1765624718577.webp',
+  'photos/mmexport1765796848731.webp',
+  'photos/mmexport1775739828142.webp',
+  'photos/mmexport1781513000198.webp',
+  'photos/mmexport1785040721073.webp',
+  'photos/PlayerAlbumCover_-16252646331768738152255.webp',
+  'photos/PlayerAlbumCover_8187257011767697702575.webp',
+  'photos/Singer_-1574893031.webp',
+  'photos/Singer_-1599208885.webp',
+  'photos/Singer_-224124110.webp',
+  'photos/Singer_-225918067.webp',
+  'photos/Singer_-99871518.webp',
+  'photos/Singer_1121527296.webp',
+  'photos/Singer_1241516180.webp',
+  'photos/Singer_136073215.webp',
+  'photos/Singer_1400050906.webp',
+  'photos/Singer_149786621.webp',
+  'photos/Singer_1587812229.webp',
+  'photos/Singer_1736985468.webp',
+  'photos/Singer_1973312457.webp',
+  'photos/Singer_338642399.webp',
+  'photos/Singer_895775726.webp',
+  'photos/Singer_988084680.webp',
+  'photos/XHS_17144645151201040g2sg30r7b9dgmhg104a90i4ruou28ljgcd4o.webp'
 ];
 
 /* ==============================================================
-   🎵 音乐配置 — 将你的音乐信息填入下方数组
-   音频文件放在 /music/ 目录下，建议使用 mp3 格式
-   title  : 歌曲名
-   artist : 歌手/艺术家
-   src    : 音频文件路径
-   cover  : 专辑封面图路径（复用 photos 里的照片或独立封面皆可）
+   馃幍 闊充箰閰嶇疆 鈥?灏嗕綘鐨勯煶涔愪俊鎭～鍏ヤ笅鏂规暟缁?
+   闊抽鏂囦欢鏀惧湪 /music/ 鐩綍涓嬶紝寤鸿浣跨敤 mp3 鏍煎紡
+   title  : 姝屾洸鍚?
+   artist : 姝屾墜/鑹烘湳瀹?
+   src    : 闊抽鏂囦欢璺緞
+   cover  : 涓撹緫灏侀潰鍥捐矾寰勶紙澶嶇敤 photos 閲岀殑鐓х墖鎴栫嫭绔嬪皝闈㈢殕鍙級
    ============================================================== */
 const musicList = [
-  { title: 'Moonlight Sonata',  artist: 'Beethoven',  src: 'music/song1.mp3', cover: 'photos/photo1.jpg' },
-  { title: 'Clair de Lune',     artist: 'Debussy',    src: 'music/song2.mp3', cover: 'photos/photo2.jpg' },
-  { title: 'Gymnopédie No.1',   artist: 'Satie',      src: 'music/song3.mp3', cover: 'photos/photo3.jpg' },
+  { title: 'Moonlight Sonata',  artist: 'Beethoven',  src: 'music/song1.mp3', cover: 'photos/1755224348722.webp' },
+  { title: 'Clair de Lune',     artist: 'Debussy',    src: 'music/song2.mp3', cover: 'photos/1755224371362.webp' },
+  { title: 'Gymnopedie No.1',   artist: 'Satie',      src: 'music/song3.mp3', cover: 'photos/1755224385563.webp' },
 ];
 
 /* ==============================================================
-   全局状态
+   鍏ㄥ眬鐘舵€?
    ============================================================== */
-let photoIndex = 0;              // 当前照片索引
-let slideshowRunning = true;     // 幻灯片是否自动播放
-let slideshowTimer = null;       // 幻灯片定时器 ID
-const SLIDESHOW_INTERVAL = 5000; // 自动切换间隔（毫秒）
+let photoIndex = 0;              // 褰撳墠鐓х墖绱㈠紩
+let slideshowRunning = true;     // 骞荤伅鐗囨槸鍚﹁嚜鍔ㄦ挱鏀?
+let slideshowTimer = null;       // 骞荤伅鐗囧畾鏃跺櫒 ID
+const SLIDESHOW_INTERVAL = 5000; // 鑷姩鍒囨崲闂撮殧锛堟绉掞級
 
-let musicIndex = 0;              // 当前音乐索引
-let isPlaying = false;           // 音乐是否在播放
-let volume = 0.7;                // 音量 (0–1）
+let musicIndex = 0;              // 褰撳墠闊充箰绱㈠紩
+let isPlaying = false;           // 闊充箰鏄惁鍦ㄦ挱鏀?
+let volume = 0.7;                // 闊抽噺 (0鈥?锛?
 let repeatMode = 'all';          // 'all' | 'one'
 
 const audio = new Audio();
 
 /* ==============================================================
-   DOM 引用
+   DOM 寮曠敤
    ============================================================== */
 const $entryOverlay   = document.getElementById('entryOverlay');
 const $entryBtn       = document.getElementById('entryBtn');
@@ -589,7 +723,7 @@ const $volumeFill     = document.getElementById('volumeFill');
 const $volumeIcon     = document.getElementById('volumeIcon');
 
 /* ==============================================================
-   工具函数
+   宸ュ叿鍑芥暟
    ============================================================== */
 function formatTime(seconds) {
   if (isNaN(seconds) || seconds < 0) return '00:00';
@@ -603,10 +737,10 @@ function clamp(val, min, max) {
 }
 
 /* ==============================================================
-   照片幻灯片逻辑
+   鐓х墖骞荤伅鐗囬€昏緫
    ============================================================== */
 function updatePhoto() {
-  // 淡出 → 换图 → 淡入
+  // 娣″嚭 鈫?鎹㈠浘 鈫?娣″叆
   $photoImg.classList.remove('active');
   setTimeout(() => {
     $photoImg.src = photoList[photoIndex];
@@ -614,7 +748,7 @@ function updatePhoto() {
     $photoCounter.textContent =
       String(photoIndex + 1).padStart(2, '0') + ' / ' +
       String(photoList.length).padStart(2, '0');
-  }, 400); // 等待淡出完成
+  }, 400); // 绛夊緟娣″嚭瀹屾垚
 }
 
 function nextPhoto() {
@@ -631,7 +765,7 @@ function startSlideshow() {
   stopSlideshow();
   slideshowTimer = setInterval(nextPhoto, SLIDESHOW_INTERVAL);
   slideshowRunning = true;
-  $playPauseBtn.textContent = '⏸';
+  $playPauseBtn.textContent = '鈴?;
 }
 
 function stopSlideshow() {
@@ -640,7 +774,7 @@ function stopSlideshow() {
     slideshowTimer = null;
   }
   slideshowRunning = false;
-  $playPauseBtn.textContent = '▶';
+  $playPauseBtn.textContent = '鈻?;
 }
 
 function toggleSlideshow() {
@@ -652,7 +786,7 @@ function toggleSlideshow() {
 }
 
 /* ==============================================================
-   音乐播放器逻辑
+   闊充箰鎾斁鍣ㄩ€昏緫
    ============================================================== */
 function loadTrack(index) {
   musicIndex = ((index % musicList.length) + musicList.length) % musicList.length;
@@ -661,7 +795,7 @@ function loadTrack(index) {
   audio.src = track.src;
   audio.volume = volume;
 
-  // 更新 UI
+  // 鏇存柊 UI
   $songTitle.textContent = track.title;
   $songArtist.textContent = track.artist;
   $coverImg.src = track.cover;
@@ -669,7 +803,7 @@ function loadTrack(index) {
   $currentTime.textContent = '00:00';
   $durationTime.textContent = '00:00';
 
-  // 暂停旋转动画
+  // 鏆傚仠鏃嬭浆鍔ㄧ敾
   $coverWrap.classList.remove('playing');
 
   if (isPlaying) {
@@ -689,7 +823,7 @@ function togglePlay() {
     audio.play().then(() => {
       $coverWrap.classList.add('playing');
     }).catch(() => {
-      // 浏览器拦截自动播放 — 不处理
+      // 娴忚鍣ㄦ嫤鎴嚜鍔ㄦ挱鏀?鈥?涓嶅鐞?
     });
   }
   isPlaying = !isPlaying;
@@ -697,7 +831,7 @@ function togglePlay() {
 }
 
 function updatePlayPauseBtn() {
-  $playPauseTrack.textContent = isPlaying ? '⏸' : '▶';
+  $playPauseTrack.textContent = isPlaying ? '鈴? : '鈻?;
 }
 
 function nextTrack() {
@@ -706,7 +840,7 @@ function nextTrack() {
 }
 
 function prevTrack() {
-  // 如果播放超过 3 秒，重播当前曲目；否则切上一曲
+  // 濡傛灉鎾斁瓒呰繃 3 绉掞紝閲嶆挱褰撳墠鏇茬洰锛涘惁鍒欏垏涓婁竴鏇?
   if (audio.currentTime > 3) {
     audio.currentTime = 0;
     if (!isPlaying) togglePlay();
@@ -721,15 +855,15 @@ function setVolume(val) {
   audio.volume = volume;
   $volumeFill.style.width = (volume * 100) + '%';
 
-  // 更新音量图标
+  // 鏇存柊闊抽噺鍥炬爣
   if (volume === 0) {
-    $volumeIcon.textContent = '🔇';
+    $volumeIcon.textContent = '馃攪';
   } else if (volume < 0.3) {
-    $volumeIcon.textContent = '🔈';
+    $volumeIcon.textContent = '馃攬';
   } else if (volume < 0.7) {
-    $volumeIcon.textContent = '🔉';
+    $volumeIcon.textContent = '馃攭';
   } else {
-    $volumeIcon.textContent = '🔊';
+    $volumeIcon.textContent = '馃攰';
   }
 }
 
@@ -742,7 +876,7 @@ function toggleMute() {
 }
 
 /* ==============================================================
-   进度条交互
+   杩涘害鏉′氦浜?
    ============================================================== */
 function seekProgress(e) {
   const rect = $progressTrack.getBoundingClientRect();
@@ -759,31 +893,31 @@ function seekVolume(e) {
 }
 
 /* ==============================================================
-   事件监听
+   浜嬩欢鐩戝惉
    ============================================================== */
 
-// --- 入口遮罩 ---
+// --- 鍏ュ彛閬僵 ---
 $entryBtn.addEventListener('click', () => {
   $entryOverlay.classList.add('hidden');
-  // 尝试播放音乐（现代浏览器可能拦截，用户再手动点播放器即可）
+  // 灏濊瘯鎾斁闊充箰锛堢幇浠ｆ祻瑙堝櫒鍙兘鎷︽埅锛岀敤鎴峰啀鎵嬪姩鐐规挱鏀惧櫒鍗冲彲锛?
   loadTrack(0);
   audio.play().then(() => {
     isPlaying = true;
     $coverWrap.classList.add('playing');
     updatePlayPauseBtn();
   }).catch(() => {
-    // 自动播放被拦截 — 用户需要手动点击播放
+    // 鑷姩鎾斁琚嫤鎴?鈥?鐢ㄦ埛闇€瑕佹墜鍔ㄧ偣鍑绘挱鏀?
     isPlaying = false;
     updatePlayPauseBtn();
   });
 });
 
-// --- 照片控制 ---
+// --- 鐓х墖鎺у埗 ---
 $prevBtn.addEventListener('click', prevPhoto);
 $nextBtn.addEventListener('click', nextPhoto);
 $playPauseBtn.addEventListener('click', toggleSlideshow);
 
-// --- 键盘快捷键 ---
+// --- 閿洏蹇嵎閿?---
 document.addEventListener('keydown', (e) => {
   if (e.target.tagName === 'INPUT' || e.target.tagName === 'TEXTAREA') return;
   switch (e.key) {
@@ -794,12 +928,12 @@ document.addEventListener('keydown', (e) => {
   }
 });
 
-// --- 音乐播放器事件 ---
+// --- 闊充箰鎾斁鍣ㄤ簨浠?---
 $playPauseTrack.addEventListener('click', togglePlay);
 $prevTrackBtn.addEventListener('click', prevTrack);
 $nextTrackBtn.addEventListener('click', nextTrack);
 
-// 音频事件
+// 闊抽浜嬩欢
 audio.addEventListener('loadedmetadata', () => {
   $durationTime.textContent = formatTime(audio.duration);
 });
@@ -828,7 +962,7 @@ audio.addEventListener('pause', () => {
   updatePlayPauseBtn();
 });
 
-// 进度条拖拽
+// 杩涘害鏉℃嫋鎷?
 let draggingProgress = false;
 $progressTrack.addEventListener('mousedown', (e) => {
   draggingProgress = true;
@@ -840,7 +974,7 @@ document.addEventListener('mousemove', (e) => {
 document.addEventListener('mouseup', () => { draggingProgress = false; });
 $progressTrack.addEventListener('click', seekProgress);
 
-// 移动端触摸进度条
+// 绉诲姩绔Е鎽歌繘搴︽潯
 $progressTrack.addEventListener('touchstart', (e) => {
   draggingProgress = true;
   seekProgress(e.touches[0]);
@@ -850,7 +984,7 @@ document.addEventListener('touchmove', (e) => {
 });
 document.addEventListener('touchend', () => { draggingProgress = false; });
 
-// 音量拖拽
+// 闊抽噺鎷栨嫿
 let draggingVolume = false;
 $volumeTrack.addEventListener('mousedown', (e) => {
   draggingVolume = true;
@@ -862,7 +996,7 @@ document.addEventListener('mousemove', (e) => {
 document.addEventListener('mouseup', () => { draggingVolume = false; });
 $volumeTrack.addEventListener('click', seekVolume);
 
-// 移动端触摸音量
+// 绉诲姩绔Е鎽搁煶閲?
 $volumeTrack.addEventListener('touchstart', (e) => {
   draggingVolume = true;
   seekVolume(e.touches[0]);
@@ -872,13 +1006,13 @@ document.addEventListener('touchmove', (e) => {
 });
 document.addEventListener('touchend', () => { draggingVolume = false; });
 
-// 音量图标点击静音
+// 闊抽噺鍥炬爣鐐瑰嚮闈欓煶
 $volumeIcon.addEventListener('click', toggleMute);
 
-// 双击封面切换循环模式
+// 鍙屽嚮灏侀潰鍒囨崲寰幆妯″紡
 $coverWrap.addEventListener('dblclick', () => {
   repeatMode = repeatMode === 'all' ? 'one' : 'all';
-  // 短暂视觉反馈
+  // 鐭殏瑙嗚鍙嶉
   $coverWrap.style.boxShadow = repeatMode === 'one'
     ? '0 0 16px rgba(196,169,125,0.5)'
     : 'none';
@@ -886,11 +1020,11 @@ $coverWrap.addEventListener('dblclick', () => {
 });
 
 /* ==============================================================
-   初始化
+   鍒濆鍖?
    ============================================================== */
 function init() {
   if (photoList.length > 0) {
-    // 随机起始照片，增加新鲜感
+    // 闅忔満璧峰鐓х墖锛屽鍔犳柊椴滄劅
     photoIndex = Math.floor(Math.random() * photoList.length);
     $photoImg.src = photoList[photoIndex];
     $photoImg.classList.add('active');
@@ -900,10 +1034,10 @@ function init() {
     startSlideshow();
   }
 
-  // 预设音量
+  // 棰勮闊抽噺
   setVolume(volume);
 
-  // 预设第一首歌曲信息（不自动加载音频文件，等用户进入后再加载）
+  // 棰勮绗竴棣栨瓕鏇蹭俊鎭紙涓嶈嚜鍔ㄥ姞杞介煶棰戞枃浠讹紝绛夌敤鎴疯繘鍏ュ悗鍐嶅姞杞斤級
   if (musicList.length > 0) {
     $songTitle.textContent = musicList[0].title;
     $songArtist.textContent = musicList[0].artist;
@@ -916,3 +1050,5 @@ init();
 
 </body>
 </html>
+
+
